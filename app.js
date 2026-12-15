@@ -87,7 +87,7 @@ document.addEventListener("click",function(e){
   if(t.id==="tclose"){trClose();return}
   var tq=t.getAttribute("data-tq");if(tq!==null){trOpen(tq);return}
   var tv=t.getAttribute("data-tv");if(tv!==null){var ta=TV.res[+tv];if(ta){trOpenModal(gName(ta));trShow(gName(ta),trId(ta))}return}
-  var tva=t.getAttribute("data-tva");if(tva!==null){var tb=TV.res[+tva];if(tb){var tdy=(tb.airing&&tb.broadcast&&TVD[tb.broadcast.day]!=null)?TVD[tb.broadcast.day]:-1;addItem(gName(tb),tdy);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
+  var tva=t.getAttribute("data-tva");if(tva!==null){var tb=TV.res[+tva];if(tb){var tdy=(tb._day!=null)?tb._day:((tb.airing&&tb.broadcast&&TVD[tb.broadcast.day]!=null)?TVD[tb.broadcast.day]:-1);addItem(gName(tb),tdy);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
   var tvm=t.getAttribute("data-tvm");if(tvm!==null){tvSet(tvm);return}
   if(t.id==="tvmore"){tvFetch();return}
   var al=t.getAttribute("data-al");if(al!==null){var ar=ALL&&ALL[+al];if(ar){addItem(ar[0],-1);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
@@ -213,12 +213,35 @@ $("atype").addEventListener("change",aFilter);$("asort").addEventListener("chang
 document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.className==="gp"){var d=document.createElement("div");d.className="gph";t.parentNode.replaceChild(d,t)}},true);
 
 /* Secciones: se muestra una a la vez */
-/* Tráilers oficiales (YouTube, con datos de MyAnimeList vía Jikan) */
+/* Tráilers oficiales de YouTube. Datos: AniList (principal) y MyAnimeList vía Jikan (respaldo) */
 var TVD={Sundays:0,Mondays:1,Tuesdays:2,Wednesdays:3,Thursdays:4,Fridays:5,Saturdays:6};
-var TV={mode:"now",page:1,res:[],next:false,busy:false,err:false,loaded:false,req:0},trCache={};
+var TV={mode:"now",page:1,res:[],next:false,busy:false,err:false,loaded:false,req:0,src:"anilist"},trCache={};
+var FMT={TV:"TV",TV_SHORT:"TV corto",MOVIE:"Película",SPECIAL:"Especial",OVA:"OVA",ONA:"ONA",MUSIC:"Música"};
+var Q_SEASON="query($page:Int,$season:MediaSeason,$year:Int){Page(page:$page,perPage:30){pageInfo{hasNextPage} media(season:$season,seasonYear:$year,type:ANIME,isAdult:false,sort:POPULARITY_DESC){id title{romaji english} format episodes status coverImage{large} trailer{id site} nextAiringEpisode{airingAt}}}}";
+var Q_SEARCH="query($q:String){Page(perPage:5){media(search:$q,type:ANIME,isAdult:false,sort:SEARCH_MATCH){id title{romaji english} trailer{id site}}}}";
 function gName(a){return String(a.title_english||a.title||"Sin título")}
 function trId(a){var t=a&&a.trailer;if(!t)return"";if(t.youtube_id&&/^[\w-]{11}$/.test(t.youtube_id))return t.youtube_id;
   var m=/(?:embed\/|v=|youtu\.be\/)([\w-]{11})/.exec(String(t.embed_url||t.url||""));return m?m[1]:""}
+/* fetch con tiempo máximo, para no quedarse esperando para siempre */
+function tFetch(url,opt,ms){return new Promise(function(ok,fail){var done=false,ctl=window.AbortController?new AbortController():null,o={},k;
+  if(opt)for(k in opt)o[k]=opt[k];if(ctl)o.signal=ctl.signal;
+  var tm=setTimeout(function(){if(done)return;done=true;if(ctl)ctl.abort();fail(new Error("timeout"))},ms||12000);
+  fetch(url,o).then(function(r){if(done)return;done=true;clearTimeout(tm);ok(r)},function(e){if(done)return;done=true;clearTimeout(tm);fail(e)})})}
+function alQuery(query,vars){return tFetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:query,variables:vars})},12000)
+  .then(function(r){if(r.status===429)throw new Error("rate");if(!r.ok)throw new Error("http");return r.json()})
+  .then(function(j){if(!j||j.errors||!j.data)throw new Error("datos");return j.data})}
+function jkGet(path){return tFetch("https://api.jikan.moe/v4/"+path,null,12000).then(function(r){if(r.status===429)throw new Error("rate");if(!r.ok)throw new Error("http");return r.json()})}
+function alItem(m){var t=m.title||{},tr=m.trailer||{},nx=m.nextAiringEpisode;
+  return{mal_id:"al"+m.id,title:t.romaji||"",title_english:t.english||"",type:FMT[m.format]||m.format||"",episodes:m.episodes||0,airing:m.status==="RELEASING",
+    images:{jpg:{image_url:(m.coverImage&&m.coverImage.large)||""}},trailer:{youtube_id:tr.site==="youtube"?tr.id:null},
+    _day:(nx&&nx.airingAt)?new Date(nx.airingAt*1000).getDay():null}}
+function seasonNow(){var d=new Date(),m=d.getMonth();return[m<3?"WINTER":m<6?"SPRING":m<9?"SUMMER":"FALL",d.getFullYear()]}
+function seasonNext(s){var o=["WINTER","SPRING","SUMMER","FALL"],i=o.indexOf(s[0]);return i===3?["WINTER",s[1]+1]:[o[i+1],s[1]]}
+function pickTrailer(list,title){var low=title.toLowerCase(),i;
+  for(i=0;i<list.length;i++){if(String(list[i].title||"").toLowerCase()===low||String(list[i].title_english||"").toLowerCase()===low){var x=trId(list[i]);if(x)return x;break}}
+  for(i=0;i<list.length;i++){var y=trId(list[i]);if(y)return y}return""}
+function trLookupAL(title){return alQuery(Q_SEARCH,{q:title}).then(function(d){return pickTrailer(((d.Page&&d.Page.media)||[]).map(alItem),title)})}
+function trLookupJK(title){return jkGet("anime?sfw=true&limit=5&q="+encodeURIComponent(title)).then(function(j){return pickTrailer(Array.isArray(j&&j.data)?j.data:[],title)})}
 function trOpenModal(title){$("tmodal").hidden=false;document.body.style.overflow="hidden";$("ttitle").textContent=title;$("tvid").textContent="";$("tmsg").textContent="Buscando el tráiler…";try{$("tclose").focus()}catch(e){}}
 function trClose(){$("tmodal").hidden=true;$("tvid").textContent="";document.body.style.overflow=""}
 function trLink(href,text){var l=document.createElement("a");l.href=href;l.target="_blank";l.rel="noopener";l.textContent=text;return l}
@@ -226,18 +249,15 @@ function trShow(title,id){var box=$("tvid"),m=$("tmsg");box.textContent="";m.tex
   var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0";f.title="Tráiler de "+title;
   f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");f.allowFullscreen=true;box.appendChild(f);
   m.appendChild(trLink("https://www.youtube.com/watch?v="+id,"Abrir en YouTube"))}
-function trNone(title){$("tvid").textContent="";var m=$("tmsg");m.textContent="Este anime no tiene tráiler en MyAnimeList. ";
-  m.appendChild(trLink("https://www.youtube.com/results?search_query="+encodeURIComponent(title+" tráiler oficial"),"Buscarlo en YouTube"))}
+function trYT(title){return trLink("https://www.youtube.com/results?search_query="+encodeURIComponent(title+" tráiler oficial"),"Buscarlo en YouTube")}
+function trNone(title){$("tvid").textContent="";var m=$("tmsg");m.textContent="No encontré el tráiler de este anime. ";m.appendChild(trYT(title))}
 function trOpen(title){trOpenModal(title);
   if(Object.prototype.hasOwnProperty.call(trCache,title)){var c=trCache[title];if(c)trShow(title,c);else trNone(title);return}
-  fetch("https://api.jikan.moe/v4/anime?sfw=true&limit=5&q="+encodeURIComponent(title)).then(function(r){if(r.status===429)throw new Error("rate");if(!r.ok)throw new Error("http");return r.json()
-  }).then(function(j){if($("tmodal").hidden||$("ttitle").textContent!==title)return;var list=Array.isArray(j&&j.data)?j.data:[],low=title.toLowerCase(),pick=null,i;
-    for(i=0;i<list.length;i++){if(String(list[i].title||"").toLowerCase()===low||String(list[i].title_english||"").toLowerCase()===low){pick=list[i];break}}
-    if(!pick){for(i=0;i<list.length;i++){if(trId(list[i])){pick=list[i];break}}}
-    var id=pick?trId(pick):"";trCache[title]=id;if(id)trShow(title,id);else trNone(title)
-  }).catch(function(e){if($("tmodal").hidden)return;$("tmsg").textContent=(e&&e.message==="rate")?"Hubo muchas búsquedas seguidas. Espera unos segundos y vuelve a intentar.":"No se pudo buscar el tráiler. Revisa tu conexión a internet."})}
+  trLookupAL(title).then(function(id){return id||trLookupJK(title).catch(function(){return""})},function(){return trLookupJK(title)})
+  .then(function(id){if($("tmodal").hidden||$("ttitle").textContent!==title)return;trCache[title]=id;if(id)trShow(title,id);else trNone(title)})
+  .catch(function(){if($("tmodal").hidden||$("ttitle").textContent!==title)return;var m=$("tmsg");m.textContent="No se pudo buscar el tráiler ahora. ";m.appendChild(trYT(title))})}
 function tvLoad(){if(!TV.loaded){TV.loaded=true;tvFetch()}}
-function tvSet(m){TV.mode=m;TV.page=1;TV.res=[];TV.next=false;TV.err=false;TV.busy=false;TV.req++;
+function tvSet(m){TV.mode=m;TV.page=1;TV.res=[];TV.next=false;TV.err=false;TV.busy=false;TV.req++;TV.src="anilist";
   var bs=document.querySelectorAll("#tvtabs button");for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",String(bs[i].getAttribute("data-tvm")===m));
   $("tvgrid").innerHTML="";tvFetch()}
 function tvAppend(list){var have={};items.forEach(function(x){have[x.name.toLowerCase()]=1});var h="";
@@ -246,15 +266,19 @@ function tvAppend(list){var have={};items.forEach(function(x){have[x.name.toLowe
     h+='<div class="gp">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="gph"></div>')+'<b>'+esc(nm)+'</b><small>'+esc(meta)+'</small>'+
       '<button type="button" class="go" data-tv="'+i+'">▶ Ver tráiler</button>'+(have[nm.toLowerCase()]?'<span class="in">En tu lista</span>':'<button type="button" data-tva="'+i+'">Agregar</button>')+'</div>'});
   $("tvgrid").insertAdjacentHTML("beforeend",h)}
+function tvSource(){
+  if(TV.src==="jikan")return jkGet("seasons/"+TV.mode+"?sfw=true&limit=24&page="+TV.page).then(function(j){return{list:Array.isArray(j&&j.data)?j.data:[],next:!!(j&&j.pagination&&j.pagination.has_next_page)}});
+  var s=seasonNow();if(TV.mode==="upcoming")s=seasonNext(s);
+  return alQuery(Q_SEASON,{page:TV.page,season:s[0],year:s[1]}).then(function(d){var pg=d.Page||{};return{list:(pg.media||[]).map(alItem),next:!!(pg.pageInfo&&pg.pageInfo.hasNextPage)}})}
 function tvFetch(){if(TV.busy)return;TV.busy=true;var my=++TV.req;$("tvmore").hidden=true;$("tvmsg").textContent=TV.page===1?"Cargando tráilers…":"Cargando más…";
-  fetch("https://api.jikan.moe/v4/seasons/"+TV.mode+"?sfw=true&limit=24&page="+TV.page).then(function(r){if(r.status===429)throw new Error("rate");if(!r.ok)throw new Error("http");return r.json()
-  }).then(function(j){if(my!==TV.req)return;var seen={},add=[];TV.res.forEach(function(a){seen[a.mal_id]=1});
-    (Array.isArray(j&&j.data)?j.data:[]).forEach(function(a){if(a&&!seen[a.mal_id]&&trId(a)){seen[a.mal_id]=1;TV.res.push(a);add.push(a)}});
-    TV.next=!!(j&&j.pagination&&j.pagination.has_next_page);TV.err=false;TV.page++;tvAppend(add);
+  tvSource().then(function(r){if(my!==TV.req)return;var seen={},add=[];TV.res.forEach(function(a){seen[a.mal_id]=1});
+    r.list.forEach(function(a){if(a&&!seen[a.mal_id]&&trId(a)){seen[a.mal_id]=1;TV.res.push(a);add.push(a)}});
+    TV.next=r.next;TV.err=false;TV.page++;tvAppend(add);
     $("tvmsg").textContent=TV.res.length?TV.res.length+(TV.res.length===1?" tráiler":" tráilers")+(TV.mode==="now"?" de esta temporada.":" de próximos estrenos."):"Todavía no hay tráilers para mostrar.";
     if(!add.length&&TV.next){TV.busy=false;tvFetch()}
-  }).catch(function(e){if(my!==TV.req)return;TV.err=true;
-    $("tvmsg").textContent=(e&&e.message==="rate")?"Hubo muchas cargas seguidas. Espera unos segundos y toca «Reintentar».":"No se pudieron cargar los tráilers. Revisa tu conexión y toca «Reintentar»."
+  }).catch(function(e){if(my!==TV.req)return;
+    if(TV.src==="anilist"&&TV.page===1){TV.src="jikan";TV.busy=false;tvFetch();return}
+    TV.err=true;$("tvmsg").textContent=(e&&e.message==="rate")?"Hubo muchas cargas seguidas. Espera unos segundos y toca «Reintentar».":"Los servicios de tráilers no responden ahora. Revisa tu conexión y toca «Reintentar»."
   }).then(function(){if(my!==TV.req)return;TV.busy=false;var b=$("tvmore");b.textContent=TV.err?"Reintentar":"Cargar más";b.hidden=!(TV.next||TV.err)})}
 $("tmodal").addEventListener("click",function(e){if(e.target===$("tmodal"))trClose()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("tmodal").hidden)trClose()});
