@@ -1,5 +1,5 @@
-const CACHE = "mis-animes-v17";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "mis-animes-v18";
+const CORE = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}));
@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put("./index.html", copy));
+        caches.open(CACHE).then((c) => c.put("./index.html", "./app.js", copy));
         return res;
       }).catch(() => caches.match("./index.html").then((r) => r || caches.match("./")))
     );
