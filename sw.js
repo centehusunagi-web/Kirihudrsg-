@@ -1,5 +1,5 @@
-const CACHE = "mis-animes-v22";
-const CORE = ["./", "./index.html", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "mis-animes-v23";
+const CORE = ["./", "./index.html", "./app.js", "./tema.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}));

@@ -84,6 +84,8 @@ $("f").addEventListener("submit",function(e){
 $("cq").addEventListener("input",function(e){cq=e.target.value;renderCat()});
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;
+  var st=t.getAttribute("data-st");if(st!==null){SET.theme=st;applySet();sSave();return}
+  var sz=t.getAttribute("data-sz");if(sz!==null){SET.zoom=+sz;applySet();sSave();return}
   if(t.id==="tclose"){trClose();return}
   var tq=t.getAttribute("data-tq");if(tq!==null){trOpen(tq);return}
   var tv=t.getAttribute("data-tv");if(tv!==null){var ta=TV.res[+tv];if(ta){trOpenModal(gName(ta));trShow(gName(ta),trId(ta))}return}
@@ -283,7 +285,7 @@ function tvFetch(){if(TV.busy)return;TV.busy=true;var my=++TV.req;$("tvmore").hi
 $("tmodal").addEventListener("click",function(e){if(e.target===$("tmodal"))trClose()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("tmodal").hidden)trClose()});
 
-var VIEWS=["semana","lista","reproductor","amv","catalogo","trailers","gratis"];
+var VIEWS=["semana","lista","reproductor","amv","catalogo","trailers","gratis","ajustes"];
 function route(){var h=location.hash.replace("#","");if(VIEWS.indexOf(h)<0)h="inicio";
   var home=h==="inicio";$("hero").hidden=!home;$("inicio").hidden=!home;
   VIEWS.forEach(function(v){$(v).hidden=v!==h});
@@ -315,6 +317,56 @@ $("install").addEventListener("click",function(){
   h.textContent=isIOS?"En iPhone: abre esta página en Safari, toca el botón Compartir y luego «Agregar a inicio».":isAndroid?"En Android: abre esta página en Chrome, toca el menú ⋮ y luego «Instalar app» o «Agregar a la pantalla principal».":"En PC: abre esta página en Chrome o Edge y toca el ícono de instalar en la barra de direcciones, o el menú ⋮ y luego «Instalar Mis animes».";
   h.hidden=!h.hidden;
 });
+
+/* Ajustes de apariencia, perfil y portada (solo en este dispositivo) */
+var SK="mis-animes-ajustes",PK="mis-animes-perfil",CK="mis-animes-portada";
+var SET={theme:"dark",zoom:1,bright:100,hc:false},PRO={name:"",gender:"",photo:""};
+var HEROIMG=document.querySelector(".hero-img"),HERO0=HEROIMG?HEROIMG.getAttribute("src"):"";
+function sLoad(){var k;try{var s=JSON.parse(localStorage.getItem(SK)||"{}");for(k in SET){if(s[k]!=null)SET[k]=s[k]}}catch(e){}
+  try{var p=JSON.parse(localStorage.getItem(PK)||"{}");for(k in PRO){if(typeof p[k]==="string")PRO[k]=p[k]}}catch(e){}}
+function sSave(){try{localStorage.setItem(SK,JSON.stringify(SET))}catch(e){}}
+function themeNow(){var t=SET.theme;if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";return t}
+function applySet(){var r=document.documentElement,t=themeNow();r.setAttribute("data-theme",t);
+  r.style.zoom=SET.zoom!==1?String(SET.zoom):"";r.style.filter=SET.bright!==100?"brightness("+(SET.bright/100)+")":"";
+  if(SET.hc)r.classList.add("hc");else r.classList.remove("hc");
+  var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",t==="light"?"#f3f6fd":"#080c1c");sUI()}
+function sUI(){var i,b=document.querySelectorAll("[data-st]");for(i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-st")===SET.theme));
+  b=document.querySelectorAll("[data-sz]");for(i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(+b[i].getAttribute("data-sz")===SET.zoom));
+  $("sbright").value=SET.bright;$("sbv").textContent=SET.bright+" %";$("shc").checked=!!SET.hc}
+function initials(n){var p=n.trim().split(/\s+/).filter(function(x){return x});return p.length?(p[0][0]+(p[1]?p[1][0]:"")).toUpperCase():"?"}
+function proRender(){var n=PRO.name.trim(),ph=/^data:image\/(jpeg|png|webp);base64,/.test(PRO.photo)?PRO.photo:"";
+  $("pfini").textContent=initials(n);$("pfimg").hidden=!ph;$("pfini").hidden=!!ph;if(ph)$("pfimg").src=ph;else $("pfimg").removeAttribute("src");$("pfdel").hidden=!ph;
+  $("pfname").value=PRO.name;$("pfgen").value=PRO.gender;
+  var chip=$("mechip");chip.hidden=!(n||ph);$("meini").textContent=initials(n);$("meimg").hidden=!ph;$("meini").hidden=!!ph;if(ph)$("meimg").src=ph;else $("meimg").removeAttribute("src");
+  var w=$("welcomeT");if(!n)w.textContent="¡Bienvenidos a Mis animes!";else w.textContent="¡"+(PRO.gender==="m"?"Bienvenido":PRO.gender==="f"?"Bienvenida":"Te damos la bienvenida")+", "+n+"!"}
+function proSave(){try{localStorage.setItem(PK,JSON.stringify(PRO));return true}catch(e){return false}}
+/* Reduce una imagen elegida a un tamaño liviano para guardarla en el dispositivo */
+function shrink(file,max,square,q,done){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
+    var w=im.width,h=im.height,sx=0,sy=0,sw=w,sh=h,c=document.createElement("canvas");
+    if(square){var m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;c.width=c.height=Math.min(max,m)}else{var k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k)}
+    c.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);done(c.toDataURL("image/jpeg",q))};
+  im.onerror=function(){done("")};im.src=fr.result};fr.onerror=function(){done("")};fr.readAsDataURL(file)}
+function coverApply(){var c="";try{c=localStorage.getItem(CK)||""}catch(e){}var ok=/^data:image\/jpeg;base64,/.test(c);
+  if(HEROIMG)HEROIMG.src=ok?c:HERO0;$("cvimg").src=ok?c:HERO0;$("cvreset").hidden=!ok}
+$("pfphoto").addEventListener("click",function(){$("pffile").click()});
+$("pffile").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;$("pfmsg").textContent="Preparando la foto…";
+  shrink(f,256,true,0.85,function(u){if(!u){$("pfmsg").textContent="No se pudo leer esa imagen. Prueba con otra.";return}PRO.photo=u;proRender();
+    $("pfmsg").textContent=proSave()?"Foto guardada.":"La foto se ve ahora, pero no se pudo guardar en este dispositivo."})});
+$("pfdel").addEventListener("click",function(){PRO.photo="";proSave();proRender();$("pfmsg").textContent="Foto quitada."});
+$("pfsave").addEventListener("click",function(){PRO.name=$("pfname").value.replace(/\s+/g," ").trim().slice(0,30);PRO.gender=$("pfgen").value;
+  $("pfmsg").textContent=proSave()?"Perfil guardado.":"No se pudo guardar el perfil en este dispositivo.";proRender()});
+$("sbright").addEventListener("input",function(e){SET.bright=+e.target.value;applySet()});
+$("sbright").addEventListener("change",sSave);
+$("shc").addEventListener("change",function(e){SET.hc=e.target.checked;applySet();sSave()});
+$("sreset").addEventListener("click",function(){SET={theme:"dark",zoom:1,bright:100,hc:false};applySet();sSave()});
+$("cvpick").addEventListener("click",function(){$("cvfile").click()});
+$("cvfile").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;$("cvmsg").textContent="Preparando la portada…";
+  shrink(f,1440,false,0.8,function(u){if(!u){$("cvmsg").textContent="No se pudo leer esa imagen. Prueba con otra.";return}
+    var saved=true;try{localStorage.setItem(CK,u)}catch(x){saved=false}
+    if(saved){coverApply();$("cvmsg").textContent="Portada guardada."}else{if(HEROIMG)HEROIMG.src=u;$("cvimg").src=u;$("cvmsg").textContent="La imagen es muy pesada para guardarse; se ve solo hasta que cierres la página."}})});
+$("cvreset").addEventListener("click",function(){try{localStorage.removeItem(CK)}catch(x){}coverApply();$("cvmsg").textContent="Volviste a la portada original."});
+if(window.matchMedia){try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){if(SET.theme==="auto")applySet()})}catch(e){}}
+sLoad();applySet();proRender();coverApply();
 
 load();render();vlist();amvRender();
 }
