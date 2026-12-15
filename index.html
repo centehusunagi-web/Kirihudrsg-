@@ -130,6 +130,12 @@ footer{color:var(--mu);font-size:14px}
 .gp .in{color:var(--ok);font-size:14px;min-height:40px;display:grid;place-items:center}
 #amore{width:100%}
 .gp .alt{color:var(--ink);opacity:.75}
+.welcome{background:linear-gradient(180deg,#111d3d,#0c142b);border:1px solid var(--ln);border-radius:16px;padding:22px;display:grid;gap:14px;max-width:820px}
+.welcome h2{margin:0}.welcome h3{font-size:19px;margin:4px 0 0;color:var(--red)}
+.welcome p{margin:0;font-size:17px;max-width:65ch}.welcome .msg{font-size:15px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:paso;display:grid;gap:10px}
+.steps li{counter-increment:paso;display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.steps li::before{content:counter(paso);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#041021;font:700 15px "Chakra Petch",sans-serif}
 .card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
 </style>
 </head>
@@ -151,7 +157,20 @@ footer{color:var(--mu);font-size:14px}
 </div></section>
 
 <section class="band" id="inicio"><div class="wrap">
-<h2>¿Qué quieres hacer?</h2><p class="lead">Elige una sección. Cada una se abre por separado.</p>
+<div class="welcome">
+<h2>¡Bienvenidos a Mis animes!</h2>
+<p>Hola, soy <b>VR FÉNIX</b>, creador de AMVs de anime desde Argentina 🇦🇷. Hice esta página para que tengas todo tu anime en un solo lugar: tu lista, tu calendario de estrenos, más de 39 mil títulos para descubrir y mis videos. Es gratis, sin anuncios, y funciona en Android, iPhone y PC.</p>
+<h3>Así se usa</h3>
+<ol class="steps">
+<li><span><b>Busca</b> cualquier anime en el <a href="#catalogo">Catálogo</a> y toca «Agregar».</span></li>
+<li><span><b>Marca</b> en <a href="#lista">Mi lista</a> el episodio en que vas.</span></li>
+<li><span><b>Mira</b> en <a href="#semana">Esta semana</a> qué anime sale cada día.</span></li>
+</ol>
+<p class="msg">Tu lista se guarda solo en tu dispositivo: nadie más la ve. Toca «Descargar app» en la portada para tenerla como una app más.</p>
+<p>Si te gusta la página, sígueme y comparte mis AMVs. ¡Me ayuda muchísimo!</p>
+<div class="row"><a class="btn go" href="https://www.tiktok.com/@kiritovr81" target="_blank" rel="noopener">Seguirme en TikTok</a><a class="btn" href="https://www.youtube.com/@victorcenteno4905" target="_blank" rel="noopener">Mi canal de YouTube</a></div>
+</div>
+<h2 style="margin-top:36px">¿Qué quieres hacer?</h2><p class="lead">Elige una sección. Cada una se abre por separado.</p>
 <div class="grid tiles"><a href="#semana"><b>Esta semana</b><span>El calendario con los animes que estás viendo, ordenados por día de emisión.</span></a><a href="#lista"><b>Mi lista</b><span>Agrega animes, marca el episodio en que vas y organízalos en viendo, pendientes y terminados.</span></a><a href="#reproductor"><b>Reproductor</b><span>Mira los videos que tienes guardados en tu dispositivo, ordenados como capítulos.</span></a><a href="#amv"><b>Mis AMVs</b><span>Mis videos de anime en TikTok y YouTube. ¡Sígueme!</span></a><a href="#catalogo"><b>Catálogo</b><span>Más de 39 mil animes de todo el mundo para explorar y agregar a tu lista.</span></a><a href="#gratis"><b>Ver gratis</b><span>Servicios oficiales y legales donde ver anime sin pagar.</span></a></div>
 </div></section>
 
