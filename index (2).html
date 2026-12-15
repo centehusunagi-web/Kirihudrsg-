@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Mi lista de anime, calendario semanal, catálogo y AMVs. Sin anuncios.">
+<title>Mis animes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d0142c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis animes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#15161c;--mu:#5a5e6d;--sf:#f1f2f6;--ln:#dcdfe7;--red:#d0142c;--hero:#d0142c;--acc:#1f4fd6;--ok:#16794a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121319;--ink:#eef0f6;--mu:#9da3b6;--sf:#1c1e27;--ln:#2d303d;--red:#ff4d5e;--hero:#7a0c1a;--acc:#86a8ff;--ok:#5fd09a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121319;--ink:#eef0f6;--mu:#9da3b6;--sf:#1c1e27;--ln:#2d303d;--red:#ff4d5e;--hero:#7a0c1a;--acc:#86a8ff;--ok:#5fd09a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3{font-family:"Chakra Petch","Trebuchet MS",sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+h3{font-size:19px}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--sf)}
+.lead{color:var(--mu);margin:0 0 18px;max-width:62ch}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--ln);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.nav .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
+.brand{font:700 20px "Chakra Petch",sans-serif;color:var(--red);flex:none}
+.scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.scroll a:hover{background:var(--sf)}
+.hero{background:var(--hero);color:#fff;background-size:cover;background-position:center;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero .wrap{display:grid;gap:20px;align-items:center;padding-block:clamp(24px,4vw,48px)}
+@media(min-width:760px){.hero .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero p{font-size:18px;margin:12px 0 22px;max-width:40ch;opacity:.92}
+.hero svg{width:100%;max-height:min(46vh,420px);display:block}
+.hero.photo svg{visibility:hidden}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:22px}
+.stats b{display:block;font:700 40px/1 "Chakra Petch",sans-serif}
+.stats span{font-size:14px;opacity:.85}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+.hero .btn,.hero button{background:#fff;color:#15161c;border-color:#fff}
+.hero .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:18px}
+@media(min-width:700px){.form{grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr) auto}}
+.form label{font-size:13px;color:var(--mu);display:grid;gap:4px}
+.form .go{align-self:end}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tabs button{flex:none;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.week{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.day{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.day.today{border:2px solid var(--red)}
+.day h3{font-size:17px;margin-bottom:8px}
+.day.today h3{color:var(--red)}
+.day div{font-size:15px;padding:4px 0;border-top:1px solid var(--ln)}
+.day small{color:var(--mu);display:block}
+.day p{margin:0;color:var(--mu);font-size:14px}
+.card{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+.ct{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.chip{flex:none;font-size:13px;background:var(--sf);border-radius:20px;padding:3px 10px;color:var(--mu)}
+.ep{display:flex;align-items:center;gap:10px}
+.ep span{flex:1;text-align:center}
+.ep small{display:block;color:var(--mu);font-size:13px}
+.ep b{font:700 32px/1 "Chakra Petch",sans-serif}
+.ep button{min-width:56px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row select{flex:1 1 140px;width:auto}
+.links{font-size:14px;color:var(--mu);display:flex;flex-wrap:wrap;gap:4px 14px}
+.empty{border:1px dashed var(--ln);border-radius:14px;padding:22px;color:var(--mu);text-align:center}
+.msg{color:var(--mu);font-size:14px;margin:8px 0 0;min-height:1em}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+.player{display:grid;gap:16px}
+@media(min-width:900px){.player{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.eps{max-height:420px;overflow:auto;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.eps button{width:100%;border:0;border-bottom:1px solid var(--ln);border-radius:0;justify-content:flex-start;text-align:left;font-weight:400}
+.eps button[aria-current=true]{color:var(--red);font-weight:700}
+.cat{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.ci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.ci small{color:var(--mu)}
+.ci .in{color:var(--ok);font-size:14px;flex:none}
+.ci button{flex:none;min-height:40px;padding:6px 12px}
+.free a{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
+.free b{display:block;color:var(--acc)}
+.free span{font-size:14px;color:var(--mu)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top input{max-width:340px}
+footer{color:var(--mu);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+[hidden]{display:none!important}img{max-width:100%}
+.card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="wrap"><span class="brand">Mis animes</span>
+<nav class="scroll" aria-label="Secciones"><a href="#semana">Semana</a><a href="#lista">Mi lista</a><a href="#reproductor">Reproductor</a><a href="#amv">AMVs</a><a href="#catalogo">Catálogo</a><a href="#gratis">Ver gratis</a></nav></div></header>
+
+<section class="hero" id="hero"><div class="wrap">
+<div>
+<h1>Mis animes</h1>
+<p>Tu lista, tu calendario y tus AMVs en un solo lugar. Sin anuncios.</p>
+<div class="stats"><div><b id="sv">0</b><span>Viendo</span></div><div><b id="sp">0</b><span>Pendientes</span></div><div><b id="st">0</b><span>Terminados</span></div></div>
+<div class="acts"><a class="btn" href="#lista">Agregar anime</a><button type="button" class="ghost" id="pick">Elegir portada</button><button type="button" class="ghost" id="unpick" hidden>Quitar portada</button><button type="button" id="install">Descargar app</button><input id="file" type="file" accept="image/*" hidden></div>
+<p id="dlhelp" hidden style="font-size:15px;margin:14px 0 0;max-width:46ch"></p>
+</div>
+<svg viewBox="0 0 400 460" role="img" aria-label="Robot mecha original de estilo anime">
+<defs>
+<linearGradient id="mgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient>
+<linearGradient id="mgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4bdcb"/><stop offset="1" stop-color="#8a94a6"/></linearGradient>
+<linearGradient id="mgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient>
+<linearGradient id="mgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9feff"/><stop offset=".5" stop-color="#7fe6f2"/><stop offset="1" stop-color="#2bb6cc"/></linearGradient>
+<radialGradient id="mgC"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9ff3ff"/><stop offset="1" stop-color="#1aa3bd"/></radialGradient>
+<radialGradient id="mgSun"><stop offset="0" stop-color="#ffb3a0" stop-opacity=".75"/><stop offset=".6" stop-color="#ff6a5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff4a5c" stop-opacity="0"/></radialGradient>
+</defs>
+<!-- cielo -->
+<circle cx="200" cy="200" r="190" fill="url(#mgSun)"/>
+<circle cx="200" cy="200" r="118" fill="#fff" opacity=".1"/>
+<g fill="#fff" opacity=".22">
+<rect x="-40" y="90" width="150" height="3" transform="rotate(-18 35 91)"/><rect x="290" y="70" width="140" height="3" transform="rotate(-18 360 71)"/>
+<rect x="-30" y="300" width="120" height="2" transform="rotate(-18 30 301)"/><rect x="310" y="250" width="110" height="2" transform="rotate(-18 365 251)"/>
+<rect x="250" y="20" width="90" height="2" transform="rotate(-18 295 21)"/><rect x="20" y="200" width="70" height="2" transform="rotate(-18 55 201)"/>
+</g>
+<!-- ciudad -->
+<path d="M0 460V392h22v-18h18v26h16v-40h24v30h14v-22h20v46h12v-14h18V460zM260 460v-44h16v-30h22v36h14v-52h26v40h14v-22h22v28h26V460z" fill="#7d0a18" opacity=".85"/>
+<g fill="#ffd36b" opacity=".7"><rect x="28" y="382" width="3" height="3"/><rect x="62" y="372" width="3" height="3"/><rect x="66" y="384" width="3" height="3"/><rect x="318" y="356" width="3" height="3"/><rect x="324" y="370" width="3" height="3"/><rect x="368" y="390" width="3" height="3"/><rect x="284" y="400" width="3" height="3"/></g>
+<!-- alas propulsoras -->
+<path d="M156 128 54 66l-22 6 30 26-44 18 12 12 42-6-36 34 16 8 52-26 10 8z" fill="#2b2f3a"/>
+<path d="M54 66 32 72l30 26 8-8z" fill="#ff7a1a"/><path d="M18 116l12 12 22-3-6-11z" fill="#ff7a1a"/>
+<path d="M244 128 346 66l22 6-30 26 44 18-12 12-42-6 36 34-16 8-52-26-10 8z" fill="#1f232c"/>
+<path d="M346 66l22 6-30 26-8-8z" fill="#ff7a1a"/><path d="M382 116l-12 12-22-3 6-11z" fill="#e0650f"/>
+<path d="M156 128 66 82" stroke="#4a5163" stroke-width="2"/><path d="M244 128l90-46" stroke="#3a4050" stroke-width="2"/>
+<!-- llamas -->
+<path d="M150 416c4 22 12 34 26 44 14-10 22-22 26-44z" fill="url(#mgF)"/>
+<path d="M196 416c4 22 12 34 26 44 14-10 22-22 26-44z" fill="url(#mgF)" transform="translate(4 0)"/>
+<!-- piernas -->
+<path d="M170 246h28l-2 62h-28z" fill="#2b2f3a"/><path d="M202 246h28l2 62h-28z" fill="#1f232c"/>
+<path d="M162 304h38l-3 28h-32z" fill="url(#mgA)"/><path d="M200 304h38l-3 28h-32z" fill="url(#mgS)"/>
+<path d="M165 312h32" stroke="#ff7a1a" stroke-width="4"/><path d="M203 312h32" stroke="#e0650f" stroke-width="4"/>
+<path d="M160 330h40l6 72h-52z" fill="url(#mgA)"/><path d="M200 330h40l6 72h-52z" fill="url(#mgS)"/>
+<path d="M180 330v72M220 330v72" stroke="#c3cad6" stroke-width="1.5"/><path d="M220 330v72" stroke="#7a8496"/>
+<path d="M162 336l-6 20M162 336" stroke="#fff" stroke-width="2" opacity=".9"/>
+<path d="M168 360h24l-2 18h-20z" fill="#2b2f3a"/><path d="M208 360h24l-2 18h-20z" fill="#1f232c"/>
+<path d="M148 400h60l8 18h-76z" fill="#2b2f3a"/><path d="M192 400h60l8 18h-76z" fill="#1f232c"/>
+<path d="M150 400h56" stroke="#ff7a1a" stroke-width="3"/><path d="M194 400h56" stroke="#e0650f" stroke-width="3"/>
+<!-- cintura -->
+<path d="M176 212h48l-4 30h-40z" fill="#2b2f3a"/>
+<path d="M180 220h40M181 228h38M182 236h36" stroke="#4a5163" stroke-width="2"/>
+<path d="M158 232l24 4-4 30-26-8z" fill="url(#mgA)"/><path d="M242 232l-24 4 4 30 26-8z" fill="url(#mgS)"/>
+<path d="M186 238h28l-4 34h-20z" fill="url(#mgA)"/><path d="M200 238h14l-4 34h-10z" fill="url(#mgS)"/>
+<path d="M192 246h16l-2 10h-12z" fill="#ff7a1a"/>
+<!-- torso -->
+<path d="M154 140h92l-8 76h-76z" fill="url(#mgA)"/><path d="M200 140h46l-8 76h-38z" fill="url(#mgS)"/>
+<path d="M162 150l-6 56" stroke="#fff" stroke-width="2.5"/>
+<path d="M166 196h68M200 142v30" stroke="#8a94a6" stroke-width="1.5" fill="none"/>
+<path d="M168 156h22l-4 10h-18zM232 156h-22l4 10h18z" fill="#2b2f3a"/>
+<path d="M172 200h56l-4 12h-48z" fill="#ff7a1a"/><path d="M200 200h28l-4 12h-24z" fill="#e0650f"/>
+<circle cx="200" cy="182" r="15" fill="#2b2f3a"/><circle cx="200" cy="182" r="11" fill="url(#mgC)"/><circle cx="196" cy="178" r="3" fill="#fff"/>
+<path d="M176 126h48l8 16h-64z" fill="#2b2f3a"/>
+<!-- brazo izquierdo -->
+<path d="M114 170h28l-4 52h-22z" fill="#2b2f3a"/>
+<path d="M118 186h20M118 198h18" stroke="#4a5163" stroke-width="2"/>
+<path d="M104 218h42l-4 62h-34z" fill="url(#mgA)"/><path d="M125 218h21l-4 62h-17z" fill="url(#mgS)"/>
+<path d="M107 226l2 46" stroke="#fff" stroke-width="2"/><path d="M110 248h32" stroke="#ff7a1a" stroke-width="4"/>
+<path d="M110 278h30l-2 22h-26z" fill="#1f232c"/>
+<!-- brazo derecho con espada -->
+<path d="M258 170h28l-2 52h-22z" fill="#1f232c"/>
+<path d="M262 186h20M264 198h18" stroke="#3a4050" stroke-width="2"/>
+<path d="M254 218h42l-4 62h-34z" fill="url(#mgS)"/><path d="M254 218h21l-2 62h-15z" fill="url(#mgA)"/>
+<path d="M258 248h32" stroke="#e0650f" stroke-width="4"/>
+<path d="M286 296l58 150-12 4-56-150z" fill="url(#mgB)" opacity=".9"/>
+<path d="M286 296l58 150" stroke="#fff" stroke-width="2" opacity=".85"/>
+<path d="M266 286h28v10h-28z" fill="#2b2f3a" transform="rotate(-20 280 291)"/>
+<path d="M260 278h30l-2 22h-26z" fill="#2b2f3a"/>
+<!-- hombreras -->
+<path d="M156 118l-44-6-18 40 16 28 46-6z" fill="url(#mgA)"/>
+<path d="M112 112l-18 40 16 28 8-4-12-24 16-38z" fill="#fff"/>
+<path d="M112 112l44 6" stroke="#ff7a1a" stroke-width="5"/><path d="M118 132l30 4M114 150l34 4" stroke="#b4bdcb" stroke-width="1.5"/>
+<path d="M244 118l44-6 18 40-16 28-46-6z" fill="url(#mgS)"/>
+<path d="M288 112l18 40-16 28-8-4 12-24-16-38z" fill="#7a8496"/>
+<path d="M288 112l-44 6" stroke="#e0650f" stroke-width="5"/><path d="M282 132l-30 4M286 150l-34 4" stroke="#7a8496" stroke-width="1.5"/>
+<!-- cabeza --><g transform="translate(200 112) scale(1.35) translate(-200 -112)">
+<path d="M190 116h20v14h-20z" fill="#1f232c"/>
+<path d="M180 100l-28-6 2-5 30 3z" fill="#ff7a1a"/><path d="M220 100l28-6-2-5-30 3z" fill="#e0650f"/>
+<path d="M184 86h32l8 18-8 18h-32l-8-18z" fill="url(#mgA)"/><path d="M200 86h16l8 18-8 18h-16z" fill="url(#mgS)"/>
+<path d="M196 88l4-34 4 34z" fill="#ff7a1a"/><path d="M200 54l4 34h-4z" fill="#e0650f"/>
+<path d="M186 102h28l-2 8h-24z" fill="#1f232c"/>
+<path d="M188 104h24l-1 4h-22z" fill="url(#mgC)"/>
+<path d="M190 114h20l-3 8h-14z" fill="#2b2f3a"/>
+<path d="M186 90l-6 14" stroke="#fff" stroke-width="2"/>
+</g>
+</svg>
+</div></section>
+
+<section class="band" id="semana"><div class="wrap">
+<h2>Esta semana</h2><p class="lead">Los animes que estás viendo, por día de emisión. Hoy está marcado en rojo.</p>
+<div class="week" id="week"></div>
+</div></section>
+
+<section class="band alt" id="lista"><div class="wrap">
+<h2>Mi lista</h2><p class="lead">Agrega un anime, marca el episodio en que vas y cámbialo de estado cuando lo termines.</p>
+<form class="form" id="f">
+<label>Nombre del anime<input id="name" required maxlength="80" placeholder="Ej.: Frieren"></label>
+<label>Día de emisión<select id="day"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="-1">Sin día fijo</option></select></label>
+<label>Episodio<input id="ep" type="number" min="0" value="0" inputmode="numeric"></label>
+<button class="go" type="submit">Agregar</button>
+</form>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="list"></div>
+</div></section>
+
+<section class="band" id="reproductor"><div class="wrap">
+<h2>Reproductor</h2><p class="lead">Elige videos de tu dispositivo y se ordenan como capítulos. Funciona mejor con MP4 o WebM.</p>
+<div class="player">
+<div><video id="vid" controls playsinline preload="metadata"></video><p class="msg" id="now">Aún no elegiste videos.</p></div>
+<div><div class="row" style="margin-bottom:10px"><button type="button" class="go" id="vpick">Elegir videos</button><button type="button" id="vprev">Anterior</button><button type="button" id="vnext">Siguiente</button><button type="button" id="vclear">Quitar</button></div>
+<input id="vfile" type="file" accept="video/*" multiple hidden>
+<div class="eps" id="eps"></div><p class="msg" id="vmsg"></p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="amv"><div class="wrap">
+<div class="top"><div><h2>Mis AMVs</h2><p class="lead" style="margin:0">Mis videos musicales con anime, de mi canal BlazePhoenix.</p></div><a class="btn go" href="https://www.youtube.com/@victorcenteno4905" target="_blank" rel="noopener">Ver mi canal en YouTube</a></div>
+<p class="msg" id="amvmsg"></p>
+<div class="grid" id="amvs"></div>
+</div></section>
+
+<section class="band" id="catalogo"><div class="wrap">
+<div class="top"><div><h2>Catálogo</h2><p class="lead" style="margin:0">Unos 400 títulos por género. Los días de la temporada van en horario de Japón.</p></div>
+<input id="cq" type="search" placeholder="Buscar en todo el catálogo" aria-label="Buscar en todo el catálogo"></div>
+<div class="tabs" id="ctabs"></div>
+<div id="cat"></div>
+</div></section>
+
+<section class="band alt" id="gratis"><div class="wrap">
+<h2>Ver gratis y legal</h2><p class="lead">Servicios oficiales. Casi todos tienen anuncios y su catálogo cambia según el país.</p>
+<div class="grid free">
+<a href="https://tubitv.com" target="_blank" rel="noopener"><b>Tubi</b><span>Gran catálogo gratis, sin cuenta</span></a>
+<a href="https://pluto.tv" target="_blank" rel="noopener"><b>Pluto TV</b><span>Canales de anime en vivo</span></a>
+<a href="https://therokuchannel.roku.com" target="_blank" rel="noopener"><b>The Roku Channel</b><span>Series y películas con anuncios</span></a>
+<a href="https://www.plex.tv" target="_blank" rel="noopener"><b>Plex</b><span>Películas y series gratis</span></a>
+<a href="https://www.hoopladigital.com" target="_blank" rel="noopener"><b>Hoopla</b><span>Sin anuncios, con tarjeta de biblioteca</span></a>
+<a href="https://www.youtube.com/results?search_query=Toei+Animation+official" target="_blank" rel="noopener"><b>Toei Animation en YouTube</b><span>Dragon Ball, One Piece, Sailor Moon</span></a>
+<a href="https://www.youtube.com/results?search_query=Muse+Asia+anime" target="_blank" rel="noopener"><b>Muse Asia en YouTube</b><span>Series completas en Asia</span></a>
+<a href="https://www.youtube.com/results?search_query=Ani-One+Asia" target="_blank" rel="noopener"><b>Ani-One Asia en YouTube</b><span>Estrenos y series oficiales</span></a>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">Tu lista, tus videos y tu portada se guardan solo en este navegador de cada visitante. Sin anuncios.</div></footer>
+
+<script>
+{
+var DAYS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],ORDER=[1,2,3,4,5,6,0];
+var ST={viendo:"Viendo",pendiente:"Pendiente",terminado:"Terminado"};
+var KEY="mis-animes-v1",items=[],filter="viendo",askDel=-1;
+var SEASON=[["The Apothecary Diaries 3",5],["Black Clover 2",6],["Ranma ½ 3",6],["Tokyo Revengers: War of the Three Titans",6],["Blue Box 2",0],["Aoashi 2",0],["Reborn as a Space Mercenary",0],["Uncle's Obsession with Cute Things",0],["Hotel Inhumans 2",0],["From Far Away",0],["Overgeared",0],["Ace of Diamond act II",0],["Mission: Yozakura Family 2",0],["One Piece",0],["The Detective Is Already Dead 2",3],["Sasaki and Peeps 2",3],["Magic Knight Rayearth (2026)",3],["Chitose Is in the Ramune Bottle",2],["Devils' Crest",5],["Welsh & Shedar",5]];
+var CLASSICS=["Naruto","Naruto Shippuden","Dragon Ball Z","Fullmetal Alchemist: Brotherhood","Death Note","Attack on Titan","Cowboy Bebop","Neon Genesis Evangelion","Hunter x Hunter (2011)","Bleach","Steins;Gate","Code Geass","One Punch Man","My Hero Academia","Demon Slayer","Jujutsu Kaisen","Sailor Moon","Slam Dunk","Haikyu!!","Gintama","Mob Psycho 100","Vinland Saga","Fruits Basket","Clannad","Monster","Berserk (1997)","Trigun","Samurai Champloo","Ghost in the Shell","Akira","Spirited Away","Princess Mononoke","Your Name","Sword Art Online","Tokyo Ghoul","Chainsaw Man","Spy x Family","Frieren: Beyond Journey's End","Dr. Stone","Fairy Tail","Fire Force","Dragon Ball","Yu Yu Hakusho","Rurouni Kenshin","Death Parade","Violet Evergarden"];
+var LISTS={"Clásicos":CLASSICS,
+"Acción":["Dragon Ball Super","Dragon Ball Daima","Black Clover","Fate/Zero","Fate/stay night: Unlimited Blade Works","Solo Leveling","Kaiju No. 8","Dandadan","Hell's Paradise","Blue Exorcist","Soul Eater","D.Gray-man","Akame ga Kill!","Bleach: Thousand-Year Blood War","Baki","Record of Ragnarok","Toriko","Fist of the North Star","Saint Seiya","The Seven Deadly Sins","Overlord","Cyberpunk: Edgerunners","Parasyte: The Maxim","Tokyo Revengers"],
+"Romance y comedia":["Toradora!","Kaguya-sama: Love Is War","Horimiya","Your Lie in April","Kimi ni Todoke","Ouran High School Host Club","Lovely Complex","Nana","Komi Can't Communicate","The Quintessential Quintuplets","My Dress-Up Darling","Bocchi the Rock!","Nichijou","Grand Blue","KonoSuba","The Disastrous Life of Saiki K.","Azumanga Daioh","Lucky Star","K-On!","Wotakoi","Rascal Does Not Dream of Bunny Girl Senpai","My Teen Romantic Comedy SNAFU","Blue Spring Ride","Maid Sama!","Blue Box","Ranma ½"],
+"Fantasía e isekai":["Re:Zero","Mushoku Tensei","That Time I Got Reincarnated as a Slime","No Game No Life","Made in Abyss","The Ancient Magus' Bride","Delicious in Dungeon","The Rising of the Shield Hero","Log Horizon","Magi","Little Witch Academia","The Promised Neverland","Spice and Wolf","Inuyasha","Fushigi Yuugi","Magic Knight Rayearth","Cardcaptor Sakura","Digimon Adventure","Pokémon","Yona of the Dawn","Grimgar of Fantasy and Ash","Fruits Basket (2019)"],
+"Deportes":["Kuroko's Basketball","Blue Lock","Ace of Diamond","Hajime no Ippo","Yowamushi Pedal","Free!","The Prince of Tennis","Captain Tsubasa","Initial D","Megalo Box","Chihayafuru","Run with the Wind","Eyeshield 21","Hikaru no Go","Major","Giant Killing","Welcome to the Ballroom","Ping Pong the Animation","Baby Steps","Aoashi"],
+"Ciencia ficción":["Mobile Suit Gundam","Mobile Suit Gundam: The Witch from Mercury","Psycho-Pass","Ergo Proxy","Serial Experiments Lain","Planetes","Space Brothers","Gurren Lagann","FLCL","Knights of Sidonia","Ghost in the Shell: Stand Alone Complex","Darling in the Franxx","Vivy: Fluorite Eye's Song","86 Eighty-Six","Eureka Seven","Macross","Legend of the Galactic Heroes","Pluto","Astro Boy","Doraemon"],
+"Drama y misterio":["Erased","Higurashi: When They Cry","Another","Paranoia Agent","Hyouka","The Apothecary Diaries","Odd Taxi","Hell Girl","Junji Ito Collection","Anohana","March Comes in Like a Lion","Mushishi","Natsume's Book of Friends","Barakamon","Yuri!!! on Ice","Orange","Charlotte","Angel Beats!","Detective Conan","Welcome to the NHK","The Detective Is Already Dead"],
+"Películas":["My Neighbor Totoro","Howl's Moving Castle","Kiki's Delivery Service","Castle in the Sky","Nausicaä of the Valley of the Wind","Ponyo","The Boy and the Heron","Weathering with You","Suzume","A Silent Voice","Perfect Blue","Paprika","Grave of the Fireflies","The Girl Who Leapt Through Time","Wolf Children","Summer Wars","Mirai","Belle","Demon Slayer: Mugen Train","Jujutsu Kaisen 0","Dragon Ball Super: Broly","One Piece Film: Red","Evangelion: 3.0+1.0","Look Back","The First Slam Dunk","Chainsaw Man: Reze Arc"]};
+LISTS["Mecha"]=["Mobile Suit Zeta Gundam","Mobile Suit Gundam Wing","Mobile Suit Gundam SEED","Mobile Suit Gundam 00","Mobile Suit Gundam: Iron-Blooded Orphans","Mobile Suit Gundam 0080: War in the Pocket","Mobile Suit Gundam Unicorn","Mobile Suit Gundam Thunderbolt","Mobile Fighter G Gundam","After War Gundam X","Turn A Gundam","Gundam Build Fighters","Macross Frontier","Macross Plus","Aldnoah.Zero","The Vision of Escaflowne","Mazinger Z","Getter Robo","Mobile Police Patlabor","Full Metal Panic!","The Big O","Gunbuster","Martian Successor Nadesico","Zoids","Bokurano","Valvrave the Liberator","Gargantia on the Verdurous Planet","Armored Trooper Votoms","RahXephon","Heavy Object","Break Blade","Majestic Prince","Giant Robo","Code Geass: Lelouch of the Rebellion R2","Darling in the Franxx","Eureka Seven","Tengen Toppa Gurren Lagann","Neon Genesis Evangelion","Rebuild of Evangelion"];
+LISTS["Guerra y militar"]=["The Saga of Tanya the Evil","Girls und Panzer","Gate: Thus the JSDF Fought There!","Barefoot Gen","Space Battleship Yamato 2199","The Wind Rises","Kingdom","Berserk","Jormungand","Black Lagoon","Golgo 13","Last Exile","The Heroic Legend of Arslan","Joker Game","Strike Witches","Hetalia: Axis Powers","In This Corner of the World","Area 88","Ninja Scroll","Samurai 7","Hakuoki","Sengoku Basara","Drifters","Zipang","Banner of the Stars","Genocidal Organ","Kantai Collection","Spriggan","The Rose of Versailles","Legend of the Galactic Heroes","Vinland Saga","Attack on Titan","86 Eighty-Six","Fullmetal Alchemist: Brotherhood","Grave of the Fireflies","Gundam: The Origin"];
+LISTS["Romance y comedia"]=LISTS["Romance y comedia"].concat(["Clannad: After Story","Say I Love You","Tsurezure Children","Love, Chunibyo & Other Delusions","White Album 2","Tonikawa: Over the Moon for You","Rent-a-Girlfriend","Skip and Loafer","Kamisama Kiss","Skip Beat!","Peach Girl","Itazura na Kiss","Honey and Clover","Paradise Kiss","Nodame Cantabile","My Love Story!!","A Sign of Affection","Given","Sasaki and Miyano","Banana Fish","Domestic Girlfriend","Golden Time","School Rumble","Kare Kano","Monthly Girls' Nozaki-kun","Insomniacs After School","Wolf Girl and Black Prince","Sound! Euphonium"]);
+LISTS["Ciencia ficción"]=LISTS["Ciencia ficción"].concat(["Steins;Gate 0","Gantz","Texhnolyze","Trigun Stampede","Outlaw Star","Space Dandy","Bubblegum Crisis","Blame!","Appleseed","Metropolis","Time of Eve","Battle Angel Alita","Dimension W","Terror in Resonance","Tiger & Bunny","Space Battleship Yamato","Space Pirate Captain Harlock","Galaxy Express 999","Cyborg 009","Tekkonkinkreet","Expelled from Paradise","Accel World","Mawaru Penguindrum","Kaiba","Link Click","Sing a Bit of Harmony","Patema Inverted","Mars Red"]);
+LISTS["Fantasía e isekai"]=LISTS["Fantasía e isekai"].concat(["Slayers","Record of Lodoss War","The Twelve Kingdoms","Re:Creators","The Eminence in Shadow","Wise Man's Grandchild","Goblin Slayer","Miss Kobayashi's Dragon Maid","Hozuki's Coolheadedness","Noragami","Shaman King","Yu-Gi-Oh!","Tsubasa: Reservoir Chronicle","xxxHOLiC","Is It Wrong to Try to Pick Up Girls in a Dungeon?","Ranking of Kings","The Faraway Paladin","Black Butler","Berserk of Gluttony","Dorohedoro","Dragon Quest: The Adventure of Dai","Princess Tutu","Fate/Apocrypha","The Legend of the Legendary Heroes"]);
+
+var cat="season",cq="";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(){try{var r=localStorage.getItem(KEY);if(r)items=JSON.parse(r)||[]}catch(e){items=[]}items.forEach(function(a){delete a.askDel})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function dn(d){return DAYS[d]||"Sin día fijo"}
+function addItem(n,d){if(items.some(function(a){return a.name.toLowerCase()===n.toLowerCase()}))return;items.unshift({name:n,day:d,ep:0,status:d>=0?"viendo":"pendiente"})}
+function count(k){return items.filter(function(a){return a.status===k}).length}
+function render(){
+  $("sv").textContent=count("viendo");$("sp").textContent=count("pendiente");$("st").textContent=count("terminado");
+  var today=new Date().getDay();
+  $("week").innerHTML=ORDER.map(function(d){
+    var l=items.filter(function(a){return a.day===d&&a.status==="viendo"});
+    return'<div class="day'+(d===today?' today':'')+'"><h3>'+DAYS[d]+(d===today?' · hoy':'')+'</h3>'+
+    (l.length?l.map(function(a){return'<div>'+esc(a.name)+'<small>Próximo: episodio '+(a.ep+1)+'</small></div>'}).join(""):'<p>Sin estrenos</p>')+'</div>';
+  }).join("");
+  $("tabs").innerHTML=Object.keys(ST).map(function(k){return'<button type="button" data-f="'+k+'" aria-pressed="'+(filter===k)+'">'+ST[k]+' ('+count(k)+')</button>'}).join("");
+  var l=items.map(function(a,i){return{a:a,i:i}}).filter(function(o){return o.a.status===filter});
+  $("list").innerHTML=l.length?l.map(function(o){
+    var a=o.a,i=o.i,q=encodeURIComponent(a.name);
+    return'<article class="card"><div class="ct"><h3>'+esc(a.name)+'</h3><span class="chip">'+dn(a.day)+'</span></div>'+
+    '<div class="ep"><button type="button" data-a="dec" data-i="'+i+'" aria-label="Episodio anterior">−</button><span><small>Episodio</small><b>'+a.ep+'</b></span><button type="button" data-a="inc" data-i="'+i+'" aria-label="Siguiente episodio">+1</button></div>'+
+    '<div class="row"><select data-a="st" data-i="'+i+'" aria-label="Estado">'+Object.keys(ST).map(function(k){return'<option value="'+k+'"'+(a.status===k?' selected':'')+'>'+ST[k]+'</option>'}).join("")+'</select>'+
+    '<button type="button" data-a="del" data-i="'+i+'">'+(askDel===i?'Confirmar borrar':'Borrar')+'</button></div>'+
+    '<div class="links">Buscar en: <a href="https://www.crunchyroll.com/search?q='+q+'" target="_blank" rel="noopener">Crunchyroll</a><a href="https://www.netflix.com/search?q='+q+'" target="_blank" rel="noopener">Netflix</a><a href="https://www.youtube.com/results?search_query='+q+'+anime+oficial" target="_blank" rel="noopener">YouTube</a></div></article>';
+  }).join(""):'<div class="empty">No hay animes en «'+ST[filter]+'». Agrega uno arriba o desde el catálogo.</div>';
+  renderCat();
+}
+function cur(){var q=cq.trim().toLowerCase();if(q){var all=SEASON.slice(),seen={};Object.keys(LISTS).forEach(function(k){LISTS[k].forEach(function(n){all.push([n,-1])})});return all.filter(function(r){var k=r[0].toLowerCase();if(seen[k]||k.indexOf(q)<0)return false;seen[k]=1;return true})}return cat==="season"?SEASON:LISTS[cat].map(function(n){return[n,-1]})}
+var shown=[];
+function renderCat(){
+  var have={};items.forEach(function(a){have[a.name.toLowerCase()]=1});
+  $("ctabs").innerHTML=[["season","Esta temporada"]].concat(Object.keys(LISTS).map(function(k){return[k,k]})).map(function(t){return'<button type="button" data-c="'+esc(t[0])+'" aria-pressed="'+(!cq.trim()&&cat===t[0])+'">'+esc(t[1])+'</button>'}).join("");
+  shown=cur();var h="";
+  if(cat==="season"&&!cq.trim())h+='<div class="row" style="margin-bottom:10px"><button type="button" class="go" data-all="1">Agregar toda la temporada</button></div>';
+  h+='<div class="cat">'+shown.map(function(r,i){
+    return'<div class="ci"><span>'+esc(r[0])+(r[1]>=0?' <small>· '+DAYS[r[1]]+'</small>':'')+'</span>'+(have[r[0].toLowerCase()]?'<span class="in">En tu lista</span>':'<button type="button" data-add="'+i+'">Agregar</button>')+'</div>';
+  }).join("")+'</div>';
+  if(!shown.length)h='<div class="empty">Sin resultados. Agrégalo a mano en «Mi lista».</div>';
+  $("cat").innerHTML=h;
+}
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();var n=$("name").value.trim();if(!n)return;
+  var d=+$("day").value;
+  items.unshift({name:n,day:d,ep:Math.max(0,+$("ep").value||0),status:"viendo"});
+  filter="viendo";askDel=-1;save();$("name").value="";$("ep").value=0;render();
+});
+$("cq").addEventListener("input",function(e){cq=e.target.value;renderCat()});
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  var f=t.getAttribute("data-f");if(f){filter=f;askDel=-1;render();return}
+  var c=t.getAttribute("data-c");if(c){cat=c;cq="";$("cq").value="";renderCat();return}
+  var s=t.getAttribute("data-add");if(s!==null){var r=shown[+s];if(r){addItem(r[0],r[1]);save();render()}return}
+  if(t.getAttribute("data-all")){SEASON.forEach(function(r){addItem(r[0],r[1])});filter="viendo";save();render();return}
+  var v=t.getAttribute("data-v");if(v!==null){vplay(+v);return}
+  var a=t.getAttribute("data-a"),i=+t.getAttribute("data-i");if(!a||!items[i])return;
+  if(a==="inc")items[i].ep++;
+  if(a==="dec")items[i].ep=Math.max(0,items[i].ep-1);
+  if(a==="del"){if(askDel===i){items.splice(i,1);askDel=-1}else{askDel=i;render();return}}
+  askDel=-1;save();render();
+});
+document.addEventListener("change",function(e){
+  if(e.target.getAttribute("data-a")==="st"){var i=+e.target.getAttribute("data-i");if(items[i]){items[i].status=e.target.value;askDel=-1;save();render()}}
+});
+
+/* Reproductor */
+var eps=[],vi=0;
+function vmsg(t){$("vmsg").textContent=t}
+function vlist(){$("eps").innerHTML=eps.length?eps.map(function(e,i){return'<button type="button" data-v="'+i+'" aria-current="'+(i===vi)+'">'+(i+1)+'. '+esc(e.name)+'</button>'}).join(""):'<div class="empty" style="border:0">Sin capítulos todavía.</div>'}
+function vshow(i,play){if(i<0||i>=eps.length)return;vi=i;try{localStorage.setItem("mis-animes-vi",String(i))}catch(x){}
+  var v=$("vid");v.src=eps[i].url;if(play){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  $("now").textContent="Capítulo "+(i+1)+" de "+eps.length+": "+eps[i].name;vlist()}
+function vplay(i){vshow(i,true)}
+$("vid").addEventListener("error",function(){if(eps.length)$("now").textContent="Este archivo no se puede reproducir aquí. Conviértelo a MP4 o WebM."});
+$("vid").addEventListener("ended",function(){vplay(vi+1)});
+$("vprev").addEventListener("click",function(){vplay(vi-1)});
+$("vnext").addEventListener("click",function(){vplay(vi+1)});
+$("vpick").addEventListener("click",function(){$("vfile").click()});
+function idb(cb){try{var r=indexedDB.open("mis-animes",1);r.onupgradeneeded=function(){r.result.createObjectStore("v",{keyPath:"k"})};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(x){cb(null)}}
+function sortN(a,b){return a.localeCompare(b,undefined,{numeric:true})}
+$("vfile").addEventListener("change",function(e){
+  var fs=Array.prototype.slice.call(e.target.files);e.target.value="";if(!fs.length)return;
+  eps.forEach(function(x){URL.revokeObjectURL(x.url)});
+  fs.sort(function(a,b){return sortN(a.name,b.name)});
+  eps=fs.map(function(f){return{name:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)}});
+  vplay(0);
+  idb(function(db){if(!db)return;try{var t=db.transaction("v","readwrite"),s=t.objectStore("v");s.clear();fs.forEach(function(f,i){s.put({k:i,name:f.name,blob:f})});
+    t.oncomplete=function(){vmsg("Videos guardados en este navegador.")};t.onabort=function(){vmsg("Se ven ahora, pero no caben para guardarse.")}}catch(x){vmsg("No se pudieron guardar los videos.")}});
+});
+$("vclear").addEventListener("click",function(){
+  idb(function(db){if(db){try{db.transaction("v","readwrite").objectStore("v").clear()}catch(x){}}});
+  eps.forEach(function(x){URL.revokeObjectURL(x.url)});eps=[];vi=0;
+  var v=$("vid");v.pause();v.removeAttribute("src");v.load();
+  try{localStorage.removeItem("mis-animes-vi")}catch(x){}
+  $("now").textContent="Aún no elegiste videos.";vmsg("");vlist();
+});
+idb(function(db){if(!db)return;try{var q=db.transaction("v").objectStore("v").getAll();q.onsuccess=function(){
+  var rows=q.result||[];if(!rows.length)return;
+  rows.sort(function(a,b){return sortN(a.name,b.name)});
+  eps=rows.map(function(r){return{name:r.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(r.blob)}});
+  var n=0;try{n=+localStorage.getItem("mis-animes-vi")||0}catch(x){}
+  vshow(n<eps.length?n:0,false);vmsg("Videos guardados en este navegador.");
+}}catch(x){}});
+
+/* AMVs: agrega tus videos aquí.
+   Ejemplos (quita las dos barras // para activarlos):
+   {titulo:"Mi AMV", video:"amvs/mi-amv.mp4"}        -> archivo subido junto a esta página
+   {titulo:"Mi AMV", youtube:"https://youtu.be/XXXXXXXXXXX"}  -> video de YouTube */
+var AMVS=[
+  {titulo:"Todos mis videos", playlist:"UU2b5088wjkw30hzbODxBVyg"},
+  // {titulo:"Mi primer AMV", video:"amvs/mi-amv.mp4"},
+  // {titulo:"Mi AMV en YouTube", youtube:"https://youtu.be/XXXXXXXXXXX"},
+];
+function ytId(u){var m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:""}
+function amvRender(){
+  var el=$("amvs");el.textContent="";
+  if(!AMVS.length){var d=document.createElement("div");d.className="empty";d.textContent="Aún no hay AMVs publicados.";el.appendChild(d);return}
+  AMVS.forEach(function(r){
+    var c=document.createElement("article");c.className="card";
+    var t=document.createElement("h3");t.textContent=r.titulo||"AMV";c.appendChild(t);
+    var id=ytId(r.youtube),pl=String(r.playlist||"").replace(/[^\w-]/g,"");
+    if(pl){var g=document.createElement("iframe");g.src="https://www.youtube-nocookie.com/embed/videoseries?list="+pl;g.title=r.titulo||"AMVs";g.loading="lazy";g.allowFullscreen=true;g.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(g);c.style.gridColumn="1/-1"}
+    else if(id){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id;f.title=r.titulo||"AMV";f.loading="lazy";f.allowFullscreen=true;f.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(f)}
+    else if(r.video&&!/^\s*(javascript|data):/i.test(r.video)){var v=document.createElement("video");v.controls=true;v.preload="metadata";v.setAttribute("playsinline","");v.src=r.video;c.appendChild(v)}
+    el.appendChild(c);
+  });
+}
+
+/* Portada */
+var BGK="mis-animes-bg";
+function setBg(u){var h=$("hero");
+  if(u){h.style.backgroundImage='linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.35)),url("'+u+'")';h.classList.add("photo");$("unpick").hidden=false}
+  else{h.style.backgroundImage="";h.classList.remove("photo");$("unpick").hidden=true}}
+try{var sb=localStorage.getItem(BGK);if(sb)setBg(sb)}catch(e){}
+$("pick").addEventListener("click",function(){$("file").click()});
+$("file").addEventListener("change",function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();
+    im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      var u=c.toDataURL("image/jpeg",0.78);setBg(u);try{localStorage.setItem(BGK,u)}catch(x){}};
+    im.src=r.result};
+  r.readAsDataURL(f);
+});
+$("unpick").addEventListener("click",function(){setBg(null);try{localStorage.removeItem(BGK)}catch(x){}});
+
+/* App instalable */
+var deferred=null,standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/android/i.test(navigator.userAgent);
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e});
+window.addEventListener("appinstalled",function(){deferred=null;$("install").textContent="App instalada";$("dlhelp").hidden=true});
+if(standalone)$("install").hidden=true;
+$("install").addEventListener("click",function(){
+  if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null});return}
+  var h=$("dlhelp");
+  h.textContent=isIOS?"En iPhone: abre esta página en Safari, toca el botón Compartir y luego «Agregar a inicio».":isAndroid?"En Android: abre esta página en Chrome, toca el menú ⋮ y luego «Instalar app» o «Agregar a la pantalla principal».":"En PC: abre esta página en Chrome o Edge y toca el ícono de instalar en la barra de direcciones, o el menú ⋮ y luego «Instalar Mis animes».";
+  h.hidden=!h.hidden;
+});
+
+load();render();vlist();amvRender();
+}
+</script>
+</body>
+</html>
