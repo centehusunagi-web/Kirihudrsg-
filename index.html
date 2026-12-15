@@ -6,8 +6,8 @@
 <meta name="description" content="Mi lista de anime, calendario semanal, catálogo y AMVs. Sin anuncios.">
 <title>Mis animes</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#d0142c">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#080c1c">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,9 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#15161c;--mu:#5a5e6d;--sf:#f1f2f6;--ln:#dcdfe7;--red:#d0142c;--hero:#d0142c;--acc:#1f4fd6;--ok:#16794a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121319;--ink:#eef0f6;--mu:#9da3b6;--sf:#1c1e27;--ln:#2d303d;--red:#ff4d5e;--hero:#7a0c1a;--acc:#86a8ff;--ok:#5fd09a}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#121319;--ink:#eef0f6;--mu:#9da3b6;--sf:#1c1e27;--ln:#2d303d;--red:#ff4d5e;--hero:#7a0c1a;--acc:#86a8ff;--ok:#5fd09a}
+:root{color-scheme:dark;--bg:#080c1c;--ink:#e8eeff;--mu:#9badd6;--sf:#0f1832;--ln:#223260;--red:#5fd8ff;--hero:#080c1c;--acc:#8fe3ff;--ok:#6ee7b7;--gold:#f0c35a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
@@ -32,28 +30,31 @@ a{color:var(--acc)}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .alt{background:var(--sf)}
 .lead{color:var(--mu);margin:0 0 18px;max-width:62ch}
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--ln);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(8,12,28,.96);border-bottom:1px solid var(--ln);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .nav .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
 .brand{font:700 20px "Chakra Petch",sans-serif;color:var(--red);flex:none;text-decoration:none}
 .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .scroll a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
 .scroll a:hover{background:var(--sf)}
-.hero{background:var(--hero);color:#fff;background-size:cover;background-position:center;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.hero .wrap{display:grid;gap:20px;align-items:center;padding-block:clamp(24px,4vw,48px)}
-@media(min-width:760px){.hero .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
-.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero{position:relative;overflow:hidden;background:#080c1c;color:#fff;display:flex;align-items:flex-end;min-height:min(88vh,780px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,28,0) 30%,rgba(8,12,28,.78) 62%,#080c1c 100%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-block:clamp(24px,4vw,48px)}
+.hero .wrap>div{max-width:560px}
+@media(min-width:900px){.hero{align-items:center;min-height:600px}.hero-img{left:38%;width:62%;object-position:50% 8%}.hero::after{background:linear-gradient(90deg,#080c1c 0%,#080c1c 36%,rgba(8,12,28,.55) 52%,rgba(8,12,28,0) 72%)}}
+.hero h1{font-size:clamp(40px,7vw,64px);text-shadow:0 2px 14px rgba(0,0,0,.55)}
 .hero p{font-size:18px;margin:12px 0 22px;max-width:40ch;opacity:.92}
-.hero svg{width:100%;max-height:min(46vh,420px);display:block}
-.hero.photo svg{visibility:hidden}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:22px}
-.stats b{display:block;font:700 40px/1 "Chakra Petch",sans-serif}
+.stats b{display:block;font:700 40px/1 "Chakra Petch",sans-serif;color:var(--gold)}
 .stats span{font-size:14px;opacity:.85}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.go{background:var(--red);border-color:var(--red);color:#fff}
-.hero .btn,.hero button{background:#fff;color:#15161c;border-color:#fff}
+.go{background:var(--red);border-color:var(--red);color:#041021}
+.go:hover{background:#8fe6ff;border-color:#8fe6ff}
+.hero .btn{background:var(--red);color:#041021;border-color:var(--red)}
+.hero button{background:rgba(8,12,28,.35);color:#fff;border-color:rgba(255,255,255,.7)}
 .hero .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
 input,select{min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);width:100%}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -109,13 +110,13 @@ footer{color:var(--mu);font-size:14px}
 .ttcard{background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:18px;display:grid;gap:12px;max-width:780px}
 .ttcard p{margin:0}.ttcard small{color:var(--mu);font-size:13px}
 .tthead{display:flex;gap:14px;align-items:center}
-.ttav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 22px "Chakra Petch",sans-serif;color:#fff;background:linear-gradient(135deg,#d0142c,#2b2f3a);flex:none}
+.ttav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 22px "Chakra Petch",sans-serif;color:#fff;background:linear-gradient(135deg,#38bdf8,#1e3a8a);flex:none}
 .tthead b{display:block;font:700 22px/1.1 "Chakra Petch",sans-serif}.tthead span{color:var(--mu)}
 .ttstats{display:flex;gap:28px}.ttstats b{display:block;font:700 26px/1 "Chakra Petch",sans-serif}.ttstats span{font-size:14px;color:var(--mu)}
 .view{min-height:70vh}
 .back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px;font-weight:600;text-decoration:none}
-.tiles a{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;min-height:120px}
-.tiles a:hover{border-color:var(--red)}
+.tiles a{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:linear-gradient(180deg,#111d3d,#0c142b);border:1px solid var(--ln);border-radius:14px;padding:18px;min-height:120px}
+.tiles a:hover{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 28px rgba(95,216,255,.14)}
 .tiles b{font:700 21px/1.1 "Chakra Petch",sans-serif;color:var(--red)}
 .tiles span{color:var(--mu);font-size:15px}
 .scroll a[aria-current=page]{background:var(--sf);color:var(--red)}
@@ -137,100 +138,16 @@ footer{color:var(--mu);font-size:14px}
 <header class="nav"><div class="wrap"><a class="brand" href="#inicio">Mis animes</a>
 <nav class="scroll" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#semana">Semana</a><a href="#lista">Mi lista</a><a href="#reproductor">Reproductor</a><a href="#amv">AMVs</a><a href="#catalogo">Catálogo</a><a href="#gratis">Ver gratis</a></nav></div></header>
 
-<section class="hero" id="hero"><div class="wrap">
+<section class="hero" id="hero">
+<img class="hero-img" src="portada.webp" alt="Ilustración de portada: guerrero con armadura de cristal y un robot gigante detrás, en una ciudad de noche" width="1080" height="1920" fetchpriority="high" decoding="async">
+<div class="wrap">
 <div>
 <h1>Mis animes</h1>
 <p>Tu lista, tu calendario y tus AMVs en un solo lugar. Sin anuncios.</p>
 <div class="stats"><div><b id="sv">0</b><span>Viendo</span></div><div><b id="sp">0</b><span>Pendientes</span></div><div><b id="st">0</b><span>Terminados</span></div></div>
-<div class="acts"><a class="btn" href="#lista">Agregar anime</a><button type="button" class="ghost" id="pick">Elegir portada</button><button type="button" class="ghost" id="unpick" hidden>Quitar portada</button><button type="button" id="install">Descargar app</button><input id="file" type="file" accept="image/*" hidden></div>
+<div class="acts"><a class="btn" href="#lista">Agregar anime</a><button type="button" id="install">Descargar app</button></div>
 <p id="dlhelp" hidden style="font-size:15px;margin:14px 0 0;max-width:46ch"></p>
 </div>
-<svg viewBox="0 0 400 460" role="img" aria-label="Robot mecha original de estilo anime">
-<defs>
-<linearGradient id="mgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient>
-<linearGradient id="mgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4bdcb"/><stop offset="1" stop-color="#8a94a6"/></linearGradient>
-<linearGradient id="mgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffb02e"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient>
-<linearGradient id="mgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9feff"/><stop offset=".5" stop-color="#7fe6f2"/><stop offset="1" stop-color="#2bb6cc"/></linearGradient>
-<radialGradient id="mgC"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9ff3ff"/><stop offset="1" stop-color="#1aa3bd"/></radialGradient>
-<radialGradient id="mgSun"><stop offset="0" stop-color="#ffb3a0" stop-opacity=".75"/><stop offset=".6" stop-color="#ff6a5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff4a5c" stop-opacity="0"/></radialGradient>
-</defs>
-<!-- cielo -->
-<circle cx="200" cy="200" r="190" fill="url(#mgSun)"/>
-<circle cx="200" cy="200" r="118" fill="#fff" opacity=".1"/>
-<g fill="#fff" opacity=".22">
-<rect x="-40" y="90" width="150" height="3" transform="rotate(-18 35 91)"/><rect x="290" y="70" width="140" height="3" transform="rotate(-18 360 71)"/>
-<rect x="-30" y="300" width="120" height="2" transform="rotate(-18 30 301)"/><rect x="310" y="250" width="110" height="2" transform="rotate(-18 365 251)"/>
-<rect x="250" y="20" width="90" height="2" transform="rotate(-18 295 21)"/><rect x="20" y="200" width="70" height="2" transform="rotate(-18 55 201)"/>
-</g>
-<!-- ciudad -->
-<path d="M0 460V392h22v-18h18v26h16v-40h24v30h14v-22h20v46h12v-14h18V460zM260 460v-44h16v-30h22v36h14v-52h26v40h14v-22h22v28h26V460z" fill="#7d0a18" opacity=".85"/>
-<g fill="#ffd36b" opacity=".7"><rect x="28" y="382" width="3" height="3"/><rect x="62" y="372" width="3" height="3"/><rect x="66" y="384" width="3" height="3"/><rect x="318" y="356" width="3" height="3"/><rect x="324" y="370" width="3" height="3"/><rect x="368" y="390" width="3" height="3"/><rect x="284" y="400" width="3" height="3"/></g>
-<!-- alas propulsoras -->
-<path d="M156 128 54 66l-22 6 30 26-44 18 12 12 42-6-36 34 16 8 52-26 10 8z" fill="#2b2f3a"/>
-<path d="M54 66 32 72l30 26 8-8z" fill="#ff7a1a"/><path d="M18 116l12 12 22-3-6-11z" fill="#ff7a1a"/>
-<path d="M244 128 346 66l22 6-30 26 44 18-12 12-42-6 36 34-16 8-52-26-10 8z" fill="#1f232c"/>
-<path d="M346 66l22 6-30 26-8-8z" fill="#ff7a1a"/><path d="M382 116l-12 12-22-3 6-11z" fill="#e0650f"/>
-<path d="M156 128 66 82" stroke="#4a5163" stroke-width="2"/><path d="M244 128l90-46" stroke="#3a4050" stroke-width="2"/>
-<!-- llamas -->
-<path d="M150 416c4 22 12 34 26 44 14-10 22-22 26-44z" fill="url(#mgF)"/>
-<path d="M196 416c4 22 12 34 26 44 14-10 22-22 26-44z" fill="url(#mgF)" transform="translate(4 0)"/>
-<!-- piernas -->
-<path d="M170 246h28l-2 62h-28z" fill="#2b2f3a"/><path d="M202 246h28l2 62h-28z" fill="#1f232c"/>
-<path d="M162 304h38l-3 28h-32z" fill="url(#mgA)"/><path d="M200 304h38l-3 28h-32z" fill="url(#mgS)"/>
-<path d="M165 312h32" stroke="#ff7a1a" stroke-width="4"/><path d="M203 312h32" stroke="#e0650f" stroke-width="4"/>
-<path d="M160 330h40l6 72h-52z" fill="url(#mgA)"/><path d="M200 330h40l6 72h-52z" fill="url(#mgS)"/>
-<path d="M180 330v72M220 330v72" stroke="#c3cad6" stroke-width="1.5"/><path d="M220 330v72" stroke="#7a8496"/>
-<path d="M162 336l-6 20M162 336" stroke="#fff" stroke-width="2" opacity=".9"/>
-<path d="M168 360h24l-2 18h-20z" fill="#2b2f3a"/><path d="M208 360h24l-2 18h-20z" fill="#1f232c"/>
-<path d="M148 400h60l8 18h-76z" fill="#2b2f3a"/><path d="M192 400h60l8 18h-76z" fill="#1f232c"/>
-<path d="M150 400h56" stroke="#ff7a1a" stroke-width="3"/><path d="M194 400h56" stroke="#e0650f" stroke-width="3"/>
-<!-- cintura -->
-<path d="M176 212h48l-4 30h-40z" fill="#2b2f3a"/>
-<path d="M180 220h40M181 228h38M182 236h36" stroke="#4a5163" stroke-width="2"/>
-<path d="M158 232l24 4-4 30-26-8z" fill="url(#mgA)"/><path d="M242 232l-24 4 4 30 26-8z" fill="url(#mgS)"/>
-<path d="M186 238h28l-4 34h-20z" fill="url(#mgA)"/><path d="M200 238h14l-4 34h-10z" fill="url(#mgS)"/>
-<path d="M192 246h16l-2 10h-12z" fill="#ff7a1a"/>
-<!-- torso -->
-<path d="M154 140h92l-8 76h-76z" fill="url(#mgA)"/><path d="M200 140h46l-8 76h-38z" fill="url(#mgS)"/>
-<path d="M162 150l-6 56" stroke="#fff" stroke-width="2.5"/>
-<path d="M166 196h68M200 142v30" stroke="#8a94a6" stroke-width="1.5" fill="none"/>
-<path d="M168 156h22l-4 10h-18zM232 156h-22l4 10h18z" fill="#2b2f3a"/>
-<path d="M172 200h56l-4 12h-48z" fill="#ff7a1a"/><path d="M200 200h28l-4 12h-24z" fill="#e0650f"/>
-<circle cx="200" cy="182" r="15" fill="#2b2f3a"/><circle cx="200" cy="182" r="11" fill="url(#mgC)"/><circle cx="196" cy="178" r="3" fill="#fff"/>
-<path d="M176 126h48l8 16h-64z" fill="#2b2f3a"/>
-<!-- brazo izquierdo -->
-<path d="M114 170h28l-4 52h-22z" fill="#2b2f3a"/>
-<path d="M118 186h20M118 198h18" stroke="#4a5163" stroke-width="2"/>
-<path d="M104 218h42l-4 62h-34z" fill="url(#mgA)"/><path d="M125 218h21l-4 62h-17z" fill="url(#mgS)"/>
-<path d="M107 226l2 46" stroke="#fff" stroke-width="2"/><path d="M110 248h32" stroke="#ff7a1a" stroke-width="4"/>
-<path d="M110 278h30l-2 22h-26z" fill="#1f232c"/>
-<!-- brazo derecho con espada -->
-<path d="M258 170h28l-2 52h-22z" fill="#1f232c"/>
-<path d="M262 186h20M264 198h18" stroke="#3a4050" stroke-width="2"/>
-<path d="M254 218h42l-4 62h-34z" fill="url(#mgS)"/><path d="M254 218h21l-2 62h-15z" fill="url(#mgA)"/>
-<path d="M258 248h32" stroke="#e0650f" stroke-width="4"/>
-<path d="M286 296l58 150-12 4-56-150z" fill="url(#mgB)" opacity=".9"/>
-<path d="M286 296l58 150" stroke="#fff" stroke-width="2" opacity=".85"/>
-<path d="M266 286h28v10h-28z" fill="#2b2f3a" transform="rotate(-20 280 291)"/>
-<path d="M260 278h30l-2 22h-26z" fill="#2b2f3a"/>
-<!-- hombreras -->
-<path d="M156 118l-44-6-18 40 16 28 46-6z" fill="url(#mgA)"/>
-<path d="M112 112l-18 40 16 28 8-4-12-24 16-38z" fill="#fff"/>
-<path d="M112 112l44 6" stroke="#ff7a1a" stroke-width="5"/><path d="M118 132l30 4M114 150l34 4" stroke="#b4bdcb" stroke-width="1.5"/>
-<path d="M244 118l44-6 18 40-16 28-46-6z" fill="url(#mgS)"/>
-<path d="M288 112l18 40-16 28-8-4 12-24-16-38z" fill="#7a8496"/>
-<path d="M288 112l-44 6" stroke="#e0650f" stroke-width="5"/><path d="M282 132l-30 4M286 150l-34 4" stroke="#7a8496" stroke-width="1.5"/>
-<!-- cabeza --><g transform="translate(200 112) scale(1.35) translate(-200 -112)">
-<path d="M190 116h20v14h-20z" fill="#1f232c"/>
-<path d="M180 100l-28-6 2-5 30 3z" fill="#ff7a1a"/><path d="M220 100l28-6-2-5-30 3z" fill="#e0650f"/>
-<path d="M184 86h32l8 18-8 18h-32l-8-18z" fill="url(#mgA)"/><path d="M200 86h16l8 18-8 18h-16z" fill="url(#mgS)"/>
-<path d="M196 88l4-34 4 34z" fill="#ff7a1a"/><path d="M200 54l4 34h-4z" fill="#e0650f"/>
-<path d="M186 102h28l-2 8h-24z" fill="#1f232c"/>
-<path d="M188 104h24l-1 4h-22z" fill="url(#mgC)"/>
-<path d="M190 114h20l-3 8h-14z" fill="#2b2f3a"/>
-<path d="M186 90l-6 14" stroke="#fff" stroke-width="2"/>
-</g>
-</svg>
 </div></section>
 
 <section class="band" id="inicio"><div class="wrap">
@@ -324,7 +241,7 @@ footer{color:var(--mu);font-size:14px}
 </div>
 </div></section>
 
-<footer class="band"><div class="wrap">Tu lista, tus videos y tu portada se guardan solo en este navegador de cada visitante. Sin anuncios.</div></footer>
+<footer class="band"><div class="wrap">Tu lista y tus videos se guardan solo en este navegador de cada visitante. Sin anuncios.</div></footer>
 
 <script>
 {
@@ -492,23 +409,8 @@ function amvRender(){
   });
 }
 
-/* Portada */
-var BGK="mis-animes-bg";
-function setBg(u){var h=$("hero");
-  if(u){h.style.backgroundImage='linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.35)),url("'+u+'")';h.classList.add("photo");$("unpick").hidden=false}
-  else{h.style.backgroundImage="";h.classList.remove("photo");$("unpick").hidden=true}}
-try{var sb=localStorage.getItem(BGK);if(sb)setBg(sb)}catch(e){}
-$("pick").addEventListener("click",function(){$("file").click()});
-$("file").addEventListener("change",function(e){
-  var f=e.target.files[0];e.target.value="";if(!f)return;
-  var r=new FileReader();
-  r.onload=function(){var im=new Image();
-    im.onload=function(){var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      var u=c.toDataURL("image/jpeg",0.78);setBg(u);try{localStorage.setItem(BGK,u)}catch(x){}};
-    im.src=r.result};
-  r.readAsDataURL(f);
-});
-$("unpick").addEventListener("click",function(){setBg(null);try{localStorage.removeItem(BGK)}catch(x){}});
+/* Borra la portada personalizada que se haya guardado antes */
+try{localStorage.removeItem("mis-animes-bg")}catch(e){}
 
 /* Todo el anime: lista completa en catalogo.json, se descarga una vez */
 var ALL=null,ALLS=null,AGEN=[],ATYPES=[],APRE=[],aLoading=false,aView=[],aShown=0,aGen=-1,aQ="",aTimer=0,aColl=null;
