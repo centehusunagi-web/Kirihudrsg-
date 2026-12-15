@@ -1,5 +1,8 @@
-const CACHE = "mis-animes-v23";
-const CORE = ["./", "./index.html", "./app.js", "./tema.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+/* Mis animes: copia sin conexión.
+   Seguridad: solo guarda archivos propios que llegaron bien (nunca páginas de error,
+   redirecciones ni contenido de otros sitios), así una falla no puede quedar guardada como la app. */
+const CACHE = "mis-animes-v24";
+const CORE = ["./", "./index.html", "./app.js?v=24", "./tema.js?v=24", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}));
@@ -13,6 +16,8 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+const good = (res) => res && res.status === 200 && res.type === "basic" && !res.redirected;
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -21,12 +26,16 @@ self.addEventListener("fetch", (e) => {
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!sameOrigin && !isFont) return;
 
-  // Páginas: primero internet (para ver cambios), si no hay conexión usa la copia guardada.
+  // Páginas: primero internet (para ver cambios); sin conexión, la copia guardada.
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put("./index.html", "./app.js", copy));
+        const scope = new URL(self.registration.scope).pathname;
+        const isApp = sameOrigin && (url.pathname === scope || url.pathname === scope + "index.html");
+        if (isApp && good(res)) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("./index.html", copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match("./index.html").then((r) => r || caches.match("./")))
     );
@@ -36,9 +45,9 @@ self.addEventListener("fetch", (e) => {
   // Íconos, fuentes y demás: copia guardada primero, luego internet.
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res && (res.ok || res.type === "opaque")) {
+      if (sameOrigin ? good(res) : (res && (res.status === 200 || res.type === "opaque"))) {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
       }
       return res;
     }))

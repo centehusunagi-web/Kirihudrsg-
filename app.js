@@ -36,10 +36,20 @@ Object.keys(LISTS).forEach(function(k){var seen={};LISTS[k]=LISTS[k].filter(func
 var cat="season",cq="";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function load(){try{var r=localStorage.getItem(KEY);if(r)items=JSON.parse(r)||[]}catch(e){items=[]}items.forEach(function(a){delete a.askDel})}
+/* Seguridad: todo lo que llega de internet o de lo guardado se revisa antes de usarse */
+function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
+function str(x,max){return typeof x==="string"?x.replace(/[\u0000-\u001f\u007f]/g," ").slice(0,max||200):""}
+function num(x,min,max){x=+x;return isFinite(x)?Math.min(max,Math.max(min,Math.floor(x))):min}
+function dayOk(d){return(typeof d==="number"&&d>=-1&&d<=6&&d===Math.floor(d))?d:-1}
+var IMGH=["cdn.myanimelist.net","s4.anilist.co","cdn.anime-planet.com","cdn.animenewsnetwork.com","cdn.anisearch.com","media.kitsu.app","cdn.anidb.net","simkl.in","u.livechart.me"];
+function safeImg(u){try{var x=new URL(String(u||""));return(x.protocol==="https:"&&IMGH.indexOf(x.hostname)>=0)?x.href:""}catch(e){return""}}
+function cleanItem(a){if(!a||typeof a!=="object")return null;var n=str(a.name).replace(/\s+/g," ").trim();if(!n)return null;
+  return{name:n,day:dayOk(a.day),ep:num(a.ep,0,99999),status:own(ST,a.status)?a.status:"pendiente"}}
+function load(){var r=[];try{r=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){r=[]}
+  items=(Array.isArray(r)?r:[]).slice(0,5000).map(cleanItem).filter(function(a){return a})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
 function dn(d){return DAYS[d]||"Sin día fijo"}
-function addItem(n,d){if(items.some(function(a){return a.name.toLowerCase()===n.toLowerCase()}))return;items.unshift({name:n,day:d,ep:0,status:d>=0?"viendo":"pendiente"})}
+function addItem(n,d){n=str(n).replace(/\s+/g," ").trim();d=dayOk(d);if(!n||items.some(function(a){return a.name.toLowerCase()===n.toLowerCase()}))return;items.unshift({name:n,day:d,ep:0,status:d>=0?"viendo":"pendiente"})}
 function count(k){return items.filter(function(a){return a.status===k}).length}
 function render(){
   $("sv").textContent=count("viendo");$("sp").textContent=count("pendiente");$("st").textContent=count("terminado");
@@ -76,9 +86,9 @@ function renderCat(){
   $("cat").innerHTML=h;
 }
 $("f").addEventListener("submit",function(e){
-  e.preventDefault();var n=$("name").value.trim();if(!n)return;
-  var d=+$("day").value;
-  items.unshift({name:n,day:d,ep:Math.max(0,+$("ep").value||0),status:"viendo"});
+  e.preventDefault();var n=str($("name").value).replace(/\s+/g," ").trim();if(!n)return;
+  var d=dayOk(+$("day").value);
+  items.unshift({name:n,day:d,ep:num($("ep").value,0,99999),status:"viendo"});
   filter="viendo";askDel=-1;save();$("name").value="";$("ep").value=0;render();
 });
 $("cq").addEventListener("input",function(e){cq=e.target.value;renderCat()});
@@ -89,7 +99,7 @@ document.addEventListener("click",function(e){
   if(t.id==="tclose"){trClose();return}
   var tq=t.getAttribute("data-tq");if(tq!==null){trOpen(tq);return}
   var tv=t.getAttribute("data-tv");if(tv!==null){var ta=TV.res[+tv];if(ta){trOpenModal(gName(ta));trShow(gName(ta),trId(ta))}return}
-  var tva=t.getAttribute("data-tva");if(tva!==null){var tb=TV.res[+tva];if(tb){var tdy=(tb._day!=null)?tb._day:((tb.airing&&tb.broadcast&&TVD[tb.broadcast.day]!=null)?TVD[tb.broadcast.day]:-1);addItem(gName(tb),tdy);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
+  var tva=t.getAttribute("data-tva");if(tva!==null){var tb=TV.res[+tva];if(tb){addItem(gName(tb),tb._day);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
   var tvm=t.getAttribute("data-tvm");if(tvm!==null){tvSet(tvm);return}
   if(t.id==="tvmore"){tvFetch();return}
   var al=t.getAttribute("data-al");if(al!==null){var ar=ALL&&ALL[+al];if(ar){addItem(ar[0],-1);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
@@ -134,18 +144,19 @@ $("vfile").addEventListener("change",function(e){
   idb(function(db){if(!db)return;try{var t=db.transaction("v","readwrite"),s=t.objectStore("v");s.clear();fs.forEach(function(f,i){s.put({k:i,name:f.name,blob:f})});
     t.oncomplete=function(){vmsg("Videos guardados en este navegador.")};t.onabort=function(){vmsg("Se ven ahora, pero no caben para guardarse.")}}catch(x){vmsg("No se pudieron guardar los videos.")}});
 });
-$("vclear").addEventListener("click",function(){
+function vReset(){
   idb(function(db){if(db){try{db.transaction("v","readwrite").objectStore("v").clear()}catch(x){}}});
   eps.forEach(function(x){URL.revokeObjectURL(x.url)});eps=[];vi=0;
   var v=$("vid");v.pause();v.removeAttribute("src");v.load();
   try{localStorage.removeItem("mis-animes-vi")}catch(x){}
   $("now").textContent="Aún no elegiste videos.";vmsg("");vlist();
-});
+}
+$("vclear").addEventListener("click",vReset);
 idb(function(db){if(!db)return;try{var q=db.transaction("v").objectStore("v").getAll();q.onsuccess=function(){
-  var rows=q.result||[];if(!rows.length)return;
+  var rows=(q.result||[]).filter(function(r){return r&&typeof r.name==="string"&&r.blob instanceof Blob});if(!rows.length)return;
   rows.sort(function(a,b){return sortN(a.name,b.name)});
   eps=rows.map(function(r){return{name:r.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(r.blob)}});
-  var n=0;try{n=+localStorage.getItem("mis-animes-vi")||0}catch(x){}
+  var n=0;try{n=num(localStorage.getItem("mis-animes-vi"),0,99999)}catch(x){}
   vshow(n<eps.length?n:0,false);vmsg("Videos guardados en este navegador.");
 }}catch(x){}});
 
@@ -166,8 +177,8 @@ function amvRender(){
     var c=document.createElement("article");c.className="card";
     var t=document.createElement("h3");t.textContent=r.titulo||"AMV";c.appendChild(t);
     var id=ytId(r.youtube),pl=String(r.playlist||"").replace(/[^\w-]/g,"");
-    if(pl){var g=document.createElement("iframe");g.src="https://www.youtube-nocookie.com/embed/videoseries?list="+pl;g.title=r.titulo||"AMVs";g.loading="lazy";g.allowFullscreen=true;g.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(g);c.style.gridColumn="1/-1"}
-    else if(id){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id;f.title=r.titulo||"AMV";f.loading="lazy";f.allowFullscreen=true;f.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(f)}
+    if(pl){var g=document.createElement("iframe");g.src="https://www.youtube-nocookie.com/embed/videoseries?list="+pl;g.title=r.titulo||"AMVs";g.loading="lazy";g.allowFullscreen=true;g.setAttribute("allow","encrypted-media; picture-in-picture; fullscreen");g.referrerPolicy="strict-origin-when-cross-origin";c.appendChild(g);c.style.gridColumn="1/-1"}
+    else if(id){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id;f.title=r.titulo||"AMV";f.loading="lazy";f.allowFullscreen=true;f.setAttribute("allow","encrypted-media; picture-in-picture; fullscreen");f.referrerPolicy="strict-origin-when-cross-origin";c.appendChild(f)}
     else if(r.video&&!/^\s*(javascript|data):/i.test(r.video)){var v=document.createElement("video");v.controls=true;v.preload="metadata";v.setAttribute("playsinline","");v.src=r.video;c.appendChild(v)}
     el.appendChild(c);
   });
@@ -179,7 +190,7 @@ try{localStorage.removeItem("mis-animes-bg")}catch(e){}
 /* Todo el anime: lista completa en catalogo.json, se descarga una vez */
 var ALL=null,ALLS=null,AGEN=[],ATYPES=[],APRE=[],aLoading=false,aView=[],aShown=0,aGen=-1,aQ="",aTimer=0,aColl=null;
 function aNorm(x){return String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
-function aPic(c){if(!c)return"";var m=/^(\d+):(.*)$/.exec(c);var u=m?(APRE[+m[1]]||"")+m[2]:c;return /^https:\/\//.test(u)?u:""}
+function aPic(c){if(!c||typeof c!=="string")return"";var m=/^(\d+):(.*)$/.exec(c);var u=m?(APRE[+m[1]]||"")+m[2]:c;return safeImg(u)}
 function aLoad(){if(ALL||aLoading)return;aLoading=true;$("amore").hidden=true;$("amsg").textContent="Descargando el catálogo completo…";
   fetch("catalogo.json").then(function(res){if(!res.ok)throw new Error("http");
     if(!res.body||!res.body.getReader||!window.TextDecoder)return res.json();
@@ -187,7 +198,9 @@ function aLoad(){if(ALL||aLoading)return;aLoading=true;$("amore").hidden=true;$(
     function pump(){return rd.read().then(function(c){if(c.done)return;parts.push(c.value);got+=c.value.length;
       $("amsg").textContent="Descargando el catálogo completo… "+(got/1048576).toFixed(1).replace(".",",")+" MB";return pump()})}
     return pump().then(function(){var all=new Uint8Array(got),o=0;parts.forEach(function(p){all.set(p,o);o+=p.length});return JSON.parse(new TextDecoder("utf-8").decode(all))})
-  }).then(function(j){ALL=j.datos;AGEN=j.generos||[];ATYPES=j.tipos||[];APRE=j.prefijos||[];
+  }).then(function(j){if(!j||!Array.isArray(j.datos))throw new Error("datos");
+    ALL=j.datos.filter(function(r){return Array.isArray(r)&&typeof r[0]==="string"});
+    AGEN=Array.isArray(j.generos)?j.generos:[];ATYPES=Array.isArray(j.tipos)?j.tipos:[];APRE=Array.isArray(j.prefijos)?j.prefijos:[];
     ALLS=new Array(ALL.length);for(var i=0;i<ALL.length;i++)ALLS[i]=aNorm(ALL[i][0]+"|"+ALL[i][1]);
     aChips();aFilter();
   }).catch(function(){aLoading=false;$("amsg").textContent="No se pudo cargar el catálogo completo. Revisa tu conexión a internet.";
@@ -205,7 +218,7 @@ function aFilter(){if(!ALL)return;var raw=$("aq").value.trim(),q=aNorm(raw),t=+$
 function aMore(){if(!ALL)return;var have={};items.forEach(function(x){have[x.name.toLowerCase()]=1});
   var end=Math.min(aShown+48,aView.length),h="";
   for(var k=aShown;k<end;k++){var i=aView[k],row=ALL[i],img=aPic(row[8]),sub="";
-    if(aQ&&aNorm(row[0]).indexOf(aQ)<0&&row[1]){var sy=row[1].split("|");for(var n=0;n<sy.length;n++){if(aNorm(sy[n]).indexOf(aQ)>=0){sub=sy[n];break}}}
+    if(aQ&&aNorm(row[0]).indexOf(aQ)<0&&typeof row[1]==="string"&&row[1]){var sy=row[1].split("|");for(var n=0;n<sy.length;n++){if(aNorm(sy[n]).indexOf(aQ)>=0){sub=sy[n];break}}}
     var meta=[ATYPES[row[2]]||"",row[4]||"",row[3]?row[3]+" ep.":"",row[6]?"★ "+(row[6]/10).toFixed(1).replace(".",","):"",row[5]===1?"En emisión":row[5]===2?"Próximamente":""].filter(function(x){return x!==""}).join(", ");
     h+='<div class="gp">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="gph"></div>')+'<b>'+esc(row[0])+'</b>'+(sub?'<small class="alt">'+esc(sub)+'</small>':'')+'<small>'+esc(meta)+'</small>'+
       (have[row[0].toLowerCase()]?'<span class="in">En tu lista</span>':'<button type="button" data-al="'+i+'">Agregar</button>')+'<button type="button" class="tbtn" data-tq="'+esc(row[0])+'">▶ Tráiler</button></div>'}
@@ -217,13 +230,13 @@ document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="
 /* Secciones: se muestra una a la vez */
 /* Tráilers oficiales de YouTube. Datos: AniList (principal) y MyAnimeList vía Jikan (respaldo) */
 var TVD={Sundays:0,Mondays:1,Tuesdays:2,Wednesdays:3,Thursdays:4,Fridays:5,Saturdays:6};
-var TV={mode:"now",page:1,res:[],next:false,busy:false,err:false,loaded:false,req:0,src:"anilist"},trCache={};
+var TV={mode:"now",page:1,res:[],next:false,busy:false,err:false,loaded:false,req:0,src:"anilist"},trCache=Object.create(null);
 var FMT={TV:"TV",TV_SHORT:"TV corto",MOVIE:"Película",SPECIAL:"Especial",OVA:"OVA",ONA:"ONA",MUSIC:"Música"};
 var Q_SEASON="query($page:Int,$season:MediaSeason,$year:Int){Page(page:$page,perPage:30){pageInfo{hasNextPage} media(season:$season,seasonYear:$year,type:ANIME,isAdult:false,sort:POPULARITY_DESC){id title{romaji english} format episodes status coverImage{large} trailer{id site} nextAiringEpisode{airingAt}}}}";
 var Q_SEARCH="query($q:String){Page(perPage:5){media(search:$q,type:ANIME,isAdult:false,sort:SEARCH_MATCH){id title{romaji english} trailer{id site}}}}";
-function gName(a){return String(a.title_english||a.title||"Sin título")}
-function trId(a){var t=a&&a.trailer;if(!t)return"";if(t.youtube_id&&/^[\w-]{11}$/.test(t.youtube_id))return t.youtube_id;
-  var m=/(?:embed\/|v=|youtu\.be\/)([\w-]{11})/.exec(String(t.embed_url||t.url||""));return m?m[1]:""}
+function gName(a){return a.title_english||a.title||"Sin título"}
+function ytOk(x){return(typeof x==="string"&&/^[\w-]{11}$/.test(x))?x:""}
+function trId(a){return a?ytOk(a.yt):""}
 /* fetch con tiempo máximo, para no quedarse esperando para siempre */
 function tFetch(url,opt,ms){return new Promise(function(ok,fail){var done=false,ctl=window.AbortController?new AbortController():null,o={},k;
   if(opt)for(k in opt)o[k]=opt[k];if(ctl)o.signal=ctl.signal;
@@ -233,23 +246,28 @@ function alQuery(query,vars){return tFetch("https://graphql.anilist.co",{method:
   .then(function(r){if(r.status===429)throw new Error("rate");if(!r.ok)throw new Error("http");return r.json()})
   .then(function(j){if(!j||j.errors||!j.data)throw new Error("datos");return j.data})}
 function jkGet(path){return tFetch("https://api.jikan.moe/v4/"+path,null,12000).then(function(r){if(r.status===429)throw new Error("rate");if(!r.ok)throw new Error("http");return r.json()})}
-function alItem(m){var t=m.title||{},tr=m.trailer||{},nx=m.nextAiringEpisode;
-  return{mal_id:"al"+m.id,title:t.romaji||"",title_english:t.english||"",type:FMT[m.format]||m.format||"",episodes:m.episodes||0,airing:m.status==="RELEASING",
-    images:{jpg:{image_url:(m.coverImage&&m.coverImage.large)||""}},trailer:{youtube_id:tr.site==="youtube"?tr.id:null},
-    _day:(nx&&nx.airingAt)?new Date(nx.airingAt*1000).getDay():null}}
+/* Cada anime que llega de AniList o de MyAnimeList se copia a un formato propio y revisado:
+   textos como texto, números como números, imágenes solo de servidores conocidos y solo IDs válidos de YouTube */
+function alItem(m){m=(m&&typeof m==="object")?m:{};var t=m.title||{},tr=m.trailer||{},nx=m.nextAiringEpisode,at=nx?+nx.airingAt:0;
+  return{mal_id:"al"+num(m.id,0,1e9),title:str(t.romaji),title_english:str(t.english),type:own(FMT,m.format)?FMT[m.format]:"",episodes:num(m.episodes,0,99999),airing:m.status==="RELEASING",
+    img:safeImg(m.coverImage&&m.coverImage.large),yt:tr.site==="youtube"?ytOk(tr.id):"",_day:dayOk(at>0?new Date(at*1000).getDay():-1)}}
+function jkItem(a){a=(a&&typeof a==="object")?a:{};var tr=a.trailer||{},b=a.broadcast||{},im=a.images&&a.images.jpg;
+  var y=ytOk(tr.youtube_id)||(/(?:embed\/|v=|youtu\.be\/)([\w-]{11})/.exec(str(tr.embed_url||tr.url,500))||[])[1]||"";
+  return{mal_id:"mal"+num(a.mal_id,0,1e9),title:str(a.title),title_english:str(a.title_english),type:str(a.type,20),episodes:num(a.episodes,0,99999),airing:a.airing===true,
+    img:safeImg(im&&im.image_url),yt:y,_day:(a.airing===true&&own(TVD,b.day))?TVD[b.day]:-1}}
 function seasonNow(){var d=new Date(),m=d.getMonth();return[m<3?"WINTER":m<6?"SPRING":m<9?"SUMMER":"FALL",d.getFullYear()]}
 function seasonNext(s){var o=["WINTER","SPRING","SUMMER","FALL"],i=o.indexOf(s[0]);return i===3?["WINTER",s[1]+1]:[o[i+1],s[1]]}
 function pickTrailer(list,title){var low=title.toLowerCase(),i;
   for(i=0;i<list.length;i++){if(String(list[i].title||"").toLowerCase()===low||String(list[i].title_english||"").toLowerCase()===low){var x=trId(list[i]);if(x)return x;break}}
   for(i=0;i<list.length;i++){var y=trId(list[i]);if(y)return y}return""}
-function trLookupAL(title){return alQuery(Q_SEARCH,{q:title}).then(function(d){return pickTrailer(((d.Page&&d.Page.media)||[]).map(alItem),title)})}
-function trLookupJK(title){return jkGet("anime?sfw=true&limit=5&q="+encodeURIComponent(title)).then(function(j){return pickTrailer(Array.isArray(j&&j.data)?j.data:[],title)})}
+function trLookupAL(title){return alQuery(Q_SEARCH,{q:title}).then(function(d){var m=d&&d.Page&&d.Page.media;return pickTrailer((Array.isArray(m)?m:[]).slice(0,10).map(alItem),title)})}
+function trLookupJK(title){return jkGet("anime?sfw=true&limit=5&q="+encodeURIComponent(title)).then(function(j){return pickTrailer((Array.isArray(j&&j.data)?j.data:[]).slice(0,10).map(jkItem),title)})}
 function trOpenModal(title){$("tmodal").hidden=false;document.body.style.overflow="hidden";$("ttitle").textContent=title;$("tvid").textContent="";$("tmsg").textContent="Buscando el tráiler…";try{$("tclose").focus()}catch(e){}}
 function trClose(){$("tmodal").hidden=true;$("tvid").textContent="";document.body.style.overflow=""}
 function trLink(href,text){var l=document.createElement("a");l.href=href;l.target="_blank";l.rel="noopener";l.textContent=text;return l}
-function trShow(title,id){var box=$("tvid"),m=$("tmsg");box.textContent="";m.textContent="";
+function trShow(title,id){id=ytOk(id);if(!id){trNone(title);return}var box=$("tvid"),m=$("tmsg");box.textContent="";m.textContent="";
   var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0";f.title="Tráiler de "+title;
-  f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");f.allowFullscreen=true;box.appendChild(f);
+  f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";box.appendChild(f);
   m.appendChild(trLink("https://www.youtube.com/watch?v="+id,"Abrir en YouTube"))}
 function trYT(title){return trLink("https://www.youtube.com/results?search_query="+encodeURIComponent(title+" tráiler oficial"),"Buscarlo en YouTube")}
 function trNone(title){$("tvid").textContent="";var m=$("tmsg");m.textContent="No encontré el tráiler de este anime. ";m.appendChild(trYT(title))}
@@ -263,15 +281,15 @@ function tvSet(m){TV.mode=m;TV.page=1;TV.res=[];TV.next=false;TV.err=false;TV.bu
   var bs=document.querySelectorAll("#tvtabs button");for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",String(bs[i].getAttribute("data-tvm")===m));
   $("tvgrid").innerHTML="";tvFetch()}
 function tvAppend(list){var have={};items.forEach(function(x){have[x.name.toLowerCase()]=1});var h="";
-  list.forEach(function(a){var i=TV.res.indexOf(a),nm=gName(a),img=(a.images&&a.images.jpg&&a.images.jpg.image_url)||"";if(!/^https:\/\//.test(img))img="";
+  list.forEach(function(a){var i=TV.res.indexOf(a),nm=gName(a),img=safeImg(a.img);
     var meta=[a.type||"",a.episodes?a.episodes+" ep.":"",a.airing?"En emisión":(TV.mode==="upcoming"?"Próximamente":"")].filter(function(x){return x!==""}).join(", ");
     h+='<div class="gp">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="gph"></div>')+'<b>'+esc(nm)+'</b><small>'+esc(meta)+'</small>'+
       '<button type="button" class="go" data-tv="'+i+'">▶ Ver tráiler</button>'+(have[nm.toLowerCase()]?'<span class="in">En tu lista</span>':'<button type="button" data-tva="'+i+'">Agregar</button>')+'</div>'});
   $("tvgrid").insertAdjacentHTML("beforeend",h)}
 function tvSource(){
-  if(TV.src==="jikan")return jkGet("seasons/"+TV.mode+"?sfw=true&limit=24&page="+TV.page).then(function(j){return{list:Array.isArray(j&&j.data)?j.data:[],next:!!(j&&j.pagination&&j.pagination.has_next_page)}});
+  if(TV.src==="jikan")return jkGet("seasons/"+TV.mode+"?sfw=true&limit=24&page="+TV.page).then(function(j){return{list:(Array.isArray(j&&j.data)?j.data:[]).slice(0,50).map(jkItem),next:!!(j&&j.pagination&&j.pagination.has_next_page===true)}});
   var s=seasonNow();if(TV.mode==="upcoming")s=seasonNext(s);
-  return alQuery(Q_SEASON,{page:TV.page,season:s[0],year:s[1]}).then(function(d){var pg=d.Page||{};return{list:(pg.media||[]).map(alItem),next:!!(pg.pageInfo&&pg.pageInfo.hasNextPage)}})}
+  return alQuery(Q_SEASON,{page:TV.page,season:s[0],year:s[1]}).then(function(d){var pg=d.Page||{};return{list:(Array.isArray(pg.media)?pg.media:[]).slice(0,50).map(alItem),next:!!(pg.pageInfo&&pg.pageInfo.hasNextPage===true)}})}
 function tvFetch(){if(TV.busy)return;TV.busy=true;var my=++TV.req;$("tvmore").hidden=true;$("tvmsg").textContent=TV.page===1?"Cargando tráilers…":"Cargando más…";
   tvSource().then(function(r){if(my!==TV.req)return;var seen={},add=[];TV.res.forEach(function(a){seen[a.mal_id]=1});
     r.list.forEach(function(a){if(a&&!seen[a.mal_id]&&trId(a)){seen[a.mal_id]=1;TV.res.push(a);add.push(a)}});
@@ -322,8 +340,14 @@ $("install").addEventListener("click",function(){
 var SK="mis-animes-ajustes",PK="mis-animes-perfil",CK="mis-animes-portada";
 var SET={theme:"dark",zoom:1,bright:100,hc:false},PRO={name:"",gender:"",photo:""};
 var HEROIMG=document.querySelector(".hero-img"),HERO0=HEROIMG?HEROIMG.getAttribute("src"):"";
-function sLoad(){var k;try{var s=JSON.parse(localStorage.getItem(SK)||"{}");for(k in SET){if(s[k]!=null)SET[k]=s[k]}}catch(e){}
-  try{var p=JSON.parse(localStorage.getItem(PK)||"{}");for(k in PRO){if(typeof p[k]==="string")PRO[k]=p[k]}}catch(e){}}
+/* Solo se aceptan valores válidos: si algo guardado está dañado o fue alterado, se ignora */
+function sClean(s){s=(s&&typeof s==="object")?s:{};return{theme:["dark","light","auto"].indexOf(s.theme)>=0?s.theme:"dark",zoom:[1,1.15,1.3].indexOf(s.zoom)>=0?s.zoom:1,
+  bright:(typeof s.bright==="number"&&s.bright>=70&&s.bright<=130)?Math.round(s.bright/5)*5:100,hc:s.hc===true}}
+function okPhoto(u){return typeof u==="string"&&u.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(u)}
+function okCover(u){return typeof u==="string"&&u.length<4000000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(u)}
+function sLoad(){try{SET=sClean(JSON.parse(localStorage.getItem(SK)||"{}"))}catch(e){SET=sClean({})}
+  var p={};try{p=JSON.parse(localStorage.getItem(PK)||"{}")||{}}catch(e){p={}}
+  PRO={name:str(p.name,30).replace(/\s+/g," ").trim(),gender:["","m","f","nb","o"].indexOf(p.gender)>=0?p.gender:"",photo:okPhoto(p.photo)?p.photo:""}}
 function sSave(){try{localStorage.setItem(SK,JSON.stringify(SET))}catch(e){}}
 function themeNow(){var t=SET.theme;if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";return t}
 function applySet(){var r=document.documentElement,t=themeNow();r.setAttribute("data-theme",t);
@@ -334,7 +358,7 @@ function sUI(){var i,b=document.querySelectorAll("[data-st]");for(i=0;i<b.length
   b=document.querySelectorAll("[data-sz]");for(i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(+b[i].getAttribute("data-sz")===SET.zoom));
   $("sbright").value=SET.bright;$("sbv").textContent=SET.bright+" %";$("shc").checked=!!SET.hc}
 function initials(n){var p=n.trim().split(/\s+/).filter(function(x){return x});return p.length?(p[0][0]+(p[1]?p[1][0]:"")).toUpperCase():"?"}
-function proRender(){var n=PRO.name.trim(),ph=/^data:image\/(jpeg|png|webp);base64,/.test(PRO.photo)?PRO.photo:"";
+function proRender(){var n=PRO.name.trim(),ph=okPhoto(PRO.photo)?PRO.photo:"";
   $("pfini").textContent=initials(n);$("pfimg").hidden=!ph;$("pfini").hidden=!!ph;if(ph)$("pfimg").src=ph;else $("pfimg").removeAttribute("src");$("pfdel").hidden=!ph;
   $("pfname").value=PRO.name;$("pfgen").value=PRO.gender;
   var chip=$("mechip");chip.hidden=!(n||ph);$("meini").textContent=initials(n);$("meimg").hidden=!ph;$("meini").hidden=!!ph;if(ph)$("meimg").src=ph;else $("meimg").removeAttribute("src");
@@ -346,7 +370,7 @@ function shrink(file,max,square,q,done){var fr=new FileReader();fr.onload=functi
     if(square){var m=Math.min(w,h);sx=(w-m)/2;sy=(h-m)/2;sw=sh=m;c.width=c.height=Math.min(max,m)}else{var k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k)}
     c.getContext("2d").drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);done(c.toDataURL("image/jpeg",q))};
   im.onerror=function(){done("")};im.src=fr.result};fr.onerror=function(){done("")};fr.readAsDataURL(file)}
-function coverApply(){var c="";try{c=localStorage.getItem(CK)||""}catch(e){}var ok=/^data:image\/jpeg;base64,/.test(c);
+function coverApply(){var c="";try{c=localStorage.getItem(CK)||""}catch(e){}var ok=okCover(c);
   if(HEROIMG)HEROIMG.src=ok?c:HERO0;$("cvimg").src=ok?c:HERO0;$("cvreset").hidden=!ok}
 $("pfphoto").addEventListener("click",function(){$("pffile").click()});
 $("pffile").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;$("pfmsg").textContent="Preparando la foto…";
@@ -358,7 +382,7 @@ $("pfsave").addEventListener("click",function(){PRO.name=$("pfname").value.repla
 $("sbright").addEventListener("input",function(e){SET.bright=+e.target.value;applySet()});
 $("sbright").addEventListener("change",sSave);
 $("shc").addEventListener("change",function(e){SET.hc=e.target.checked;applySet();sSave()});
-$("sreset").addEventListener("click",function(){SET={theme:"dark",zoom:1,bright:100,hc:false};applySet();sSave()});
+$("sreset").addEventListener("click",function(){SET=sClean({});applySet();sSave()});
 $("cvpick").addEventListener("click",function(){$("cvfile").click()});
 $("cvfile").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;$("cvmsg").textContent="Preparando la portada…";
   shrink(f,1440,false,0.8,function(u){if(!u){$("cvmsg").textContent="No se pudo leer esa imagen. Prueba con otra.";return}
@@ -366,7 +390,27 @@ $("cvfile").addEventListener("change",function(e){var f=e.target.files[0];e.targ
     if(saved){coverApply();$("cvmsg").textContent="Portada guardada."}else{if(HEROIMG)HEROIMG.src=u;$("cvimg").src=u;$("cvmsg").textContent="La imagen es muy pesada para guardarse; se ve solo hasta que cierres la página."}})});
 $("cvreset").addEventListener("click",function(){try{localStorage.removeItem(CK)}catch(x){}coverApply();$("cvmsg").textContent="Volviste a la portada original."});
 if(window.matchMedia){try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){if(SET.theme==="auto")applySet()})}catch(e){}}
-sLoad();applySet();proRender();coverApply();
+
+/* Privacidad y seguridad: estado real de las protecciones y borrado de los datos del dispositivo */
+function secRender(){var ul=$("secl"),pv=!!window.MA_PREVIEW;ul.textContent="";
+  [["Conexión cifrada (HTTPS)",location.protocol==="https:"],
+   ["Protección contra código no autorizado",!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')],
+   ["Protección contra páginas que intenten incrustarla",window.MA_FG===true],
+   ["Revisión de los datos de internet y del dispositivo",true]].forEach(function(r){
+    var li=document.createElement("li"),t=document.createElement("span"),c=document.createElement("b");
+    t.textContent=r[0];c.textContent=r[1]?"Activa":(pv?"Al publicar":"Inactiva");c.className=r[1]?"on":(pv?"pv":"off");
+    li.appendChild(t);li.appendChild(c);ul.appendChild(li)})}
+var wipeT=0,WIPE0="Borrar mis datos de este dispositivo";
+function wipeIdle(){clearTimeout(wipeT);wipeT=0;var b=$("wipe");b.textContent=WIPE0;b.classList.remove("warn")}
+$("wipe").addEventListener("click",function(){var b=$("wipe");
+  if(!wipeT){b.textContent="Toca otra vez para borrar todo";b.classList.add("warn");wipeT=setTimeout(wipeIdle,6000);return}
+  wipeIdle();
+  try{var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("mis-animes")===0)ks.push(k)}ks.forEach(function(x){localStorage.removeItem(x)})}catch(e){}
+  vReset();items=[];filter="viendo";askDel=-1;render();
+  SET=sClean({});applySet();PRO={name:"",gender:"",photo:""};proRender();coverApply();trCache=Object.create(null);
+  $("pfmsg").textContent="";$("cvmsg").textContent="";
+  $("wipemsg").textContent="Listo: se borraron tu lista, tu perfil, tus ajustes, tu portada y tus videos de este dispositivo."});
+sLoad();applySet();proRender();coverApply();secRender();
 
 load();render();vlist();amvRender();
 }

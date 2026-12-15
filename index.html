@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.tiktok.com https://*.tiktok.com https://*.ttwstatic.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com https://*.tiktok.com; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.tiktok.com https://*.tiktok.com https://*.ttwstatic.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://cdn.myanimelist.net https://s4.anilist.co https://cdn.anime-planet.com https://cdn.animenewsnetwork.com https://cdn.anisearch.com https://media.kitsu.app https://cdn.anidb.net https://simkl.in https://u.livechart.me https://*.tiktok.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.ttwstatic.com; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.tiktok.com https://*.tiktok.com; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script src="tema.js"></script>
+<script src="tema.js?v=24"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Mi lista de anime, calendario semanal, catálogo y AMVs. Sin anuncios.">
 <title>Mis animes</title>
@@ -171,9 +171,24 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--red)}
 .me{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#38bdf8,#1e3a8a);color:#fff;font:700 15px "Chakra Petch",sans-serif;text-decoration:none}
 .cvprev img{width:100%;max-height:240px;object-fit:cover;object-position:50% 20%;border-radius:10px;display:block;background:var(--sf)}
 .card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
+/* Seguridad: si otra página la mete en un marco, solo se ve el aviso */
+#fguard{display:none}
+html.framed body>*{display:none!important}
+html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:center;padding:24px;text-align:center}
+#fguard div{max-width:420px;display:grid;gap:14px;justify-items:center}
+#fguard p{margin:0;font-size:17px}
+.secl{list-style:none;margin:0;padding:0}
+.secl li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.secl li:first-child{padding-top:0}
+.secl b{flex:none;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid currentColor}
+.secl .on{color:var(--ok)}.secl .off{color:#f59e0b}.secl .pv{color:var(--mu)}
+.official{margin:0;font-size:14px;color:var(--mu);overflow-wrap:anywhere}.official b{color:var(--ink)}
+#wipe.warn{border-color:#f59e0b;color:#f59e0b}
+:root[data-theme=light] .secl .off,:root[data-theme=light] #wipe.warn{color:#b45309;border-color:#b45309}
 </style>
 </head>
 <body>
+<div id="fguard"><div><h2>Mis animes</h2><p>Por seguridad, esta página no se puede usar dentro de otro sitio.</p><a class="btn go" href="./" target="_blank" rel="noopener">Abrir Mis animes</a></div></div>
 
 <header class="nav"><div class="wrap"><a class="brand" href="#inicio">Mis animes</a>
 <nav class="scroll" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#semana">Semana</a><a href="#lista">Mi lista</a><a href="#reproductor">Reproductor</a><a href="#amv">AMVs</a><a href="#catalogo">Catálogo</a><a href="#trailers">Tráilers</a><a href="#gratis">Ver gratis</a><a href="#ajustes">Ajustes</a></nav><a class="me" id="mechip" href="#ajustes" hidden aria-label="Mi perfil y ajustes"><img id="meimg" alt="" hidden><span id="meini"></span></a></div></header>
@@ -205,7 +220,7 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--red)}
 <div class="row"><a class="btn go" href="https://www.tiktok.com/@kiritovr81" target="_blank" rel="noopener">Seguirme en TikTok</a><a class="btn" href="https://www.youtube.com/@victorcenteno4905" target="_blank" rel="noopener">Mi canal de YouTube</a></div>
 </div>
 <h2 style="margin-top:36px">¿Qué quieres hacer?</h2><p class="lead">Elige una sección. Cada una se abre por separado.</p>
-<div class="grid tiles"><a href="#semana"><b>Esta semana</b><span>El calendario con los animes que estás viendo, ordenados por día de emisión.</span></a><a href="#lista"><b>Mi lista</b><span>Agrega animes, marca el episodio en que vas y organízalos en viendo, pendientes y terminados.</span></a><a href="#reproductor"><b>Reproductor</b><span>Mira los videos que tienes guardados en tu dispositivo, ordenados como capítulos.</span></a><a href="#amv"><b>Mis AMVs</b><span>Mis videos de anime en TikTok y YouTube. ¡Sígueme!</span></a><a href="#catalogo"><b>Catálogo</b><span>Más de 39 mil animes de todo el mundo para explorar y agregar a tu lista.</span></a><a href="#ajustes"><b>Ajustes y perfil</b><span>Tu nombre y foto, modo claro u oscuro, tamaño de letra, brillo y portada.</span></a><a href="#trailers"><b>Tráilers</b><span>Mira los tráilers oficiales de los estrenos de esta temporada y de los que vienen.</span></a><a href="#gratis"><b>Ver gratis</b><span>Servicios oficiales y legales donde ver anime sin pagar.</span></a></div>
+<div class="grid tiles"><a href="#semana"><b>Esta semana</b><span>El calendario con los animes que estás viendo, ordenados por día de emisión.</span></a><a href="#lista"><b>Mi lista</b><span>Agrega animes, marca el episodio en que vas y organízalos en viendo, pendientes y terminados.</span></a><a href="#reproductor"><b>Reproductor</b><span>Mira los videos que tienes guardados en tu dispositivo, ordenados como capítulos.</span></a><a href="#amv"><b>Mis AMVs</b><span>Mis videos de anime en TikTok y YouTube. ¡Sígueme!</span></a><a href="#catalogo"><b>Catálogo</b><span>Más de 39 mil animes de todo el mundo para explorar y agregar a tu lista.</span></a><a href="#ajustes"><b>Ajustes y perfil</b><span>Tu nombre y foto, modo claro u oscuro, tamaño de letra, brillo, portada y seguridad.</span></a><a href="#trailers"><b>Tráilers</b><span>Mira los tráilers oficiales de los estrenos de esta temporada y de los que vienen.</span></a><a href="#gratis"><b>Ver gratis</b><span>Servicios oficiales y legales donde ver anime sin pagar.</span></a></div>
 </div></section>
 
 <section class="band view" id="semana" hidden><div class="wrap">
@@ -331,6 +346,13 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--red)}
 <input id="cvfile" type="file" accept="image/*" hidden>
 <p class="msg" id="cvmsg" style="margin:0"></p>
 </div>
+<div class="card" id="seguridad"><h3>Privacidad y seguridad</h3>
+<ul class="secl" id="secl" aria-label="Protecciones de esta página"></ul>
+<p class="msg" style="margin:0">Mis animes nunca te va a pedir contraseñas, códigos ni datos de pago. Si una página parecida te los pide, es falsa: no escribas nada.</p>
+<p class="official">Dirección oficial: <b>centehusunagi-web.github.io/Kirihudrsg-</b></p>
+<button type="button" id="wipe">Borrar mis datos de este dispositivo</button>
+<p class="msg" id="wipemsg" style="margin:0">Borra tu lista, tu perfil, tus ajustes, tu portada y tus videos guardados aquí.</p>
+</div>
 </div>
 </div></section>
 
@@ -338,8 +360,8 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--red)}
 <div class="mbox"><div class="mhead"><b id="ttitle"></b><button type="button" id="tclose">Cerrar</button></div>
 <div class="mvid" id="tvid"></div><p class="msg" id="tmsg" style="margin:0"></p></div>
 </div>
-<footer class="band"><div class="wrap">Tu lista y tus videos se guardan solo en este navegador de cada visitante. Sin anuncios.</div></footer>
+<footer class="band"><div class="wrap">Tu lista y tus videos se guardan solo en este navegador de cada visitante. Sin anuncios. Mis animes nunca te pide contraseñas ni datos de pago.</div></footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
