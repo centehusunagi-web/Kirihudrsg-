@@ -236,7 +236,7 @@ footer{color:var(--mu);font-size:14px}
 </div></section>
 
 <section class="band alt" id="amv"><div class="wrap">
-<div class="top"><div><h2>Mis AMVs</h2><p class="lead" style="margin:0">Mis videos musicales con anime.</p></div></div>
+<div class="top"><div><h2>Mis AMVs</h2><p class="lead" style="margin:0">Mis videos musicales con anime, de mi canal BlazePhoenix.</p></div><a class="btn go" href="https://www.youtube.com/@victorcenteno4905" target="_blank" rel="noopener">Ver mi canal en YouTube</a></div>
 <p class="msg" id="amvmsg"></p>
 <div class="grid" id="amvs"></div>
 </div></section>
@@ -394,6 +394,7 @@ idb(function(db){if(!db)return;try{var q=db.transaction("v").objectStore("v").ge
    {titulo:"Mi AMV", video:"amvs/mi-amv.mp4"}        -> archivo subido junto a esta página
    {titulo:"Mi AMV", youtube:"https://youtu.be/XXXXXXXXXXX"}  -> video de YouTube */
 var AMVS=[
+  {titulo:"Todos mis videos", playlist:"UU2b5088wjkw30hzbODxBVyg"},
   // {titulo:"Mi primer AMV", video:"amvs/mi-amv.mp4"},
   // {titulo:"Mi AMV en YouTube", youtube:"https://youtu.be/XXXXXXXXXXX"},
 ];
@@ -404,8 +405,9 @@ function amvRender(){
   AMVS.forEach(function(r){
     var c=document.createElement("article");c.className="card";
     var t=document.createElement("h3");t.textContent=r.titulo||"AMV";c.appendChild(t);
-    var id=ytId(r.youtube);
-    if(id){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id;f.title=r.titulo||"AMV";f.loading="lazy";f.allowFullscreen=true;f.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(f)}
+    var id=ytId(r.youtube),pl=String(r.playlist||"").replace(/[^\w-]/g,"");
+    if(pl){var g=document.createElement("iframe");g.src="https://www.youtube-nocookie.com/embed/videoseries?list="+pl;g.title=r.titulo||"AMVs";g.loading="lazy";g.allowFullscreen=true;g.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(g);c.style.gridColumn="1/-1"}
+    else if(id){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id;f.title=r.titulo||"AMV";f.loading="lazy";f.allowFullscreen=true;f.setAttribute("allow","accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen");c.appendChild(f)}
     else if(r.video&&!/^\s*(javascript|data):/i.test(r.video)){var v=document.createElement("video");v.controls=true;v.preload="metadata";v.setAttribute("playsinline","");v.src=r.video;c.appendChild(v)}
     el.appendChild(c);
   });
