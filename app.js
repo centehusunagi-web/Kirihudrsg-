@@ -414,7 +414,16 @@ function eShare(){var v=VOT.e,m=$("eshmsg");if(!v||!m)return;var url="https://ce
   function show(){m.textContent=txt+" "+url}
   if(navigator.share){navigator.share({title:"Mis animes",text:txt,url:url}).catch(function(){});return}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt+" "+url).then(function(){m.textContent="Copiado. Pégalo en TikTok o WhatsApp."},show);else show()}
-function vtRenderN(){var L=Object.keys(NOTAS).map(function(k){return NOTAS[k]});
+/* «A full hoy»: los anime del momento con la nota de VR FÉNIX (de 1 a 100). Cambia la nota o agrega más aquí. */
+var AFULL=[
+  {titulo:"Black Clover 2nd Season", otro:"Black Clover temporada 2", nota:99, img:"https://cdn.myanimelist.net/images/anime/1717/154518.jpg"},
+  {titulo:"Dragon Ball Super: Beerus", otro:"Dragon Ball Super remasterizado", nota:99, img:"https://cdn.myanimelist.net/images/anime/1015/155108.jpg"},
+  {titulo:"Hotaru no Yomeiri", otro:"Firefly Wedding", nota:99, img:"https://cdn.myanimelist.net/images/anime/1889/156269.jpg"}
+];
+function fxRender(){$("fxgrid").innerHTML=AFULL.map(function(c){var n=num(c.nota,1,100),img=safeImg(c.img),t=str(c.titulo);
+  return'<div class="gp"><div class="cv">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="gph"></div>')+'<span class="sc fx">'+n+'/100</span></div><b>'+esc(t)+'</b>'+(c.otro?'<small class="alt">'+esc(str(c.otro))+'</small>':'')+
+    '<div class="gb"><button type="button" class="tbtn" data-tq="'+esc(t)+'">▶ Tráiler</button>'+nBtn(t)+'</div></div>'}).join("")}
+function vtRenderN(){fxRender();var L=Object.keys(NOTAS).map(function(k){return NOTAS[k]});
   if(!L.length){$("nw").innerHTML="";$("nrows").innerHTML='<div class="empty">Todavía no pusiste notas. Toca «Puntuar» en cualquier anime del catálogo, de los tráilers, de tu lista o de las votaciones.</div>';return}
   L.sort(function(a,b){return b.n-a.n||a.t.localeCompare(b.t)});var sum=0;L.forEach(function(x){sum+=x.n});
   $("nw").innerHTML=winCard("Tu anime ganador",L[0].t,false,0,'<span class="wsc">Mi nota: '+L[0].n+'</span><span class="msg">'+L.length+(L.length===1?" anime puntuado":" animes puntuados")+" · tu promedio: "+(sum/L.length).toFixed(1).replace(".",",")+'</span>');

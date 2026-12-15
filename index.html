@@ -189,6 +189,8 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 :root{--star:#f0c35a}:root[data-theme=light]{--star:#9a5b00}
 .cv{position:relative}
 .cv .sc{position:absolute;left:6px;top:6px;background:rgba(4,8,20,.86);color:#f6cf6a;font-size:13px;font-weight:700;line-height:1;padding:5px 7px;border-radius:8px}
+.cv .sc.fx{background:var(--red);color:#041021;font-size:14px}
+:root[data-theme=light] .cv .sc.fx{color:#fff}
 .gb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .gp .gb button{padding:6px 4px;font-size:14px}
 .gp .gb .in{font-size:13px}
@@ -341,11 +343,11 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 <section class="band view" id="votar" hidden><div class="wrap">
 <a class="back" href="#inicio">← Volver al inicio</a>
 <h2>Votar y puntuar</h2><p class="lead">Tres votaciones separadas y tu propia nota para cada anime. Tus votos y tus notas se guardan solo en este dispositivo.</p>
-<div class="tabs" id="vtabs"><button type="button" data-vt="t" aria-pressed="true">Temporada</button><button type="button" data-vt="a" aria-pressed="false">Todos los anime</button><button type="button" data-vt="e" aria-pressed="false">Próximo AMV</button><button type="button" data-vt="n" aria-pressed="false">Mis notas</button></div>
+<div class="tabs" id="vtabs"><button type="button" data-vt="t" aria-pressed="true">Temporada</button><button type="button" data-vt="a" aria-pressed="false">Todos los anime</button><button type="button" data-vt="e" aria-pressed="false">Próximo AMV</button><button type="button" data-vt="n" aria-pressed="false">Notas</button></div>
 <div id="vt-t"><h3 class="vh" id="vtlbl">Anime de la temporada</h3><div class="wins" id="tw"></div><p class="msg" id="vtmsg" style="margin:0 0 12px"></p><div class="gsr" id="vtgrid"></div><button type="button" id="vtretry" hidden style="width:100%;margin-top:14px">Reintentar</button></div>
 <div id="vt-a" hidden><h3 class="vh">Tu anime favorito de todos los tiempos</h3><div class="wins" id="aw"></div><label class="fl" style="max-width:560px">Busca tu favorito<input id="vaq" type="search" placeholder="Nombre en español, inglés o japonés" autocomplete="off"></label><p class="msg" id="vamsg"></p><div id="varows"></div><h3 class="vh" style="margin-top:24px">Los 10 mejor puntuados por los fans</h3><ol class="rank" id="atop"></ol></div>
 <div id="vt-e" hidden><h3 class="vh" id="eq"></h3><div class="wins" id="ew"></div><p class="msg" id="emsg" style="margin:0 0 12px"></p><label class="fl" style="max-width:560px">Busca el anime que quieres ver<input id="veq" type="search" placeholder="Cualquier anime: en español, inglés o japonés" autocomplete="off"></label><p class="msg" id="vemsg"></p><div id="verows"></div></div>
-<div id="vt-n" hidden><h3 class="vh">Tus notas</h3><div class="wins" id="nw"></div><div id="nrows"></div></div>
+<div id="vt-n" hidden><h3 class="vh">A full hoy: las notas de VR FÉNIX</h3><div class="gsr" id="fxgrid"></div><h3 class="vh" style="margin-top:26px">Tus notas</h3><div class="wins" id="nw"></div><div id="nrows"></div></div>
 <p class="msg" style="font-size:13px;margin-top:18px">★ es la nota de los fans en AniList, MyAnimeList y otros sitios. Como cada voto queda en tu dispositivo, los ganadores se calculan con esas notas públicas, salvo en «Próximo AMV», donde el ganador lo anuncia VR FÉNIX.</p>
 </div></section>
 
@@ -412,6 +414,6 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 </div>
 <footer class="band"><div class="wrap">Tu lista y tus videos se guardan solo en este navegador de cada visitante. Sin anuncios. Mis animes nunca te pide contraseñas ni datos de pago.</div></footer>
 
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
