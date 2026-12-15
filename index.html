@@ -34,7 +34,7 @@ a{color:var(--acc)}
 .lead{color:var(--mu);margin:0 0 18px;max-width:62ch}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--ln);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .nav .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
-.brand{font:700 20px "Chakra Petch",sans-serif;color:var(--red);flex:none}
+.brand{font:700 20px "Chakra Petch",sans-serif;color:var(--red);flex:none;text-decoration:none}
 .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .scroll a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
@@ -112,13 +112,30 @@ footer{color:var(--mu);font-size:14px}
 .ttav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 22px "Chakra Petch",sans-serif;color:#fff;background:linear-gradient(135deg,#d0142c,#2b2f3a);flex:none}
 .tthead b{display:block;font:700 22px/1.1 "Chakra Petch",sans-serif}.tthead span{color:var(--mu)}
 .ttstats{display:flex;gap:28px}.ttstats b{display:block;font:700 26px/1 "Chakra Petch",sans-serif}.ttstats span{font-size:14px;color:var(--mu)}
+.view{min-height:70vh}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:10px;font-weight:600;text-decoration:none}
+.tiles a{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:18px;min-height:120px}
+.tiles a:hover{border-color:var(--red)}
+.tiles b{font:700 21px/1.1 "Chakra Petch",sans-serif;color:var(--red)}
+.tiles span{color:var(--mu);font-size:15px}
+.scroll a[aria-current=page]{background:var(--sf);color:var(--red)}
+.gs{margin-bottom:8px}
+.gsr{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.gp{display:grid;gap:6px;align-content:start}
+.gp img,.gph{width:100%;aspect-ratio:225/318;object-fit:cover;border-radius:10px;background:var(--sf);display:block}
+.gp b{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gp small{color:var(--mu);font-size:13px}
+.gp button{min-height:40px;padding:6px 10px;width:100%}
+.gp .in{color:var(--ok);font-size:14px;min-height:40px;display:grid;place-items:center}
+#amore{width:100%}
+.gp .alt{color:var(--ink);opacity:.75}
 .card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
 </style>
 </head>
 <body>
 
-<header class="nav"><div class="wrap"><span class="brand">Mis animes</span>
-<nav class="scroll" aria-label="Secciones"><a href="#semana">Semana</a><a href="#lista">Mi lista</a><a href="#reproductor">Reproductor</a><a href="#amv">AMVs</a><a href="#catalogo">Catálogo</a><a href="#gratis">Ver gratis</a></nav></div></header>
+<header class="nav"><div class="wrap"><a class="brand" href="#inicio">Mis animes</a>
+<nav class="scroll" aria-label="Secciones"><a href="#inicio">Inicio</a><a href="#semana">Semana</a><a href="#lista">Mi lista</a><a href="#reproductor">Reproductor</a><a href="#amv">AMVs</a><a href="#catalogo">Catálogo</a><a href="#gratis">Ver gratis</a></nav></div></header>
 
 <section class="hero" id="hero"><div class="wrap">
 <div>
@@ -216,12 +233,19 @@ footer{color:var(--mu);font-size:14px}
 </svg>
 </div></section>
 
-<section class="band" id="semana"><div class="wrap">
+<section class="band" id="inicio"><div class="wrap">
+<h2>¿Qué quieres hacer?</h2><p class="lead">Elige una sección. Cada una se abre por separado.</p>
+<div class="grid tiles"><a href="#semana"><b>Esta semana</b><span>El calendario con los animes que estás viendo, ordenados por día de emisión.</span></a><a href="#lista"><b>Mi lista</b><span>Agrega animes, marca el episodio en que vas y organízalos en viendo, pendientes y terminados.</span></a><a href="#reproductor"><b>Reproductor</b><span>Mira los videos que tienes guardados en tu dispositivo, ordenados como capítulos.</span></a><a href="#amv"><b>Mis AMVs</b><span>Mis videos de anime en TikTok y YouTube. ¡Sígueme!</span></a><a href="#catalogo"><b>Catálogo</b><span>Más de 39 mil animes de todo el mundo para explorar y agregar a tu lista.</span></a><a href="#gratis"><b>Ver gratis</b><span>Servicios oficiales y legales donde ver anime sin pagar.</span></a></div>
+</div></section>
+
+<section class="band view" id="semana" hidden><div class="wrap">
+<a class="back" href="#inicio">← Volver al inicio</a>
 <h2>Esta semana</h2><p class="lead">Los animes que estás viendo, por día de emisión. Hoy está marcado en rojo.</p>
 <div class="week" id="week"></div>
 </div></section>
 
-<section class="band alt" id="lista"><div class="wrap">
+<section class="band view" id="lista" hidden><div class="wrap">
+<a class="back" href="#inicio">← Volver al inicio</a>
 <h2>Mi lista</h2><p class="lead">Agrega un anime, marca el episodio en que vas y cámbialo de estado cuando lo termines.</p>
 <form class="form" id="f">
 <label>Nombre del anime<input id="name" required maxlength="80" placeholder="Ej.: Frieren"></label>
@@ -233,7 +257,8 @@ footer{color:var(--mu);font-size:14px}
 <div class="grid" id="list"></div>
 </div></section>
 
-<section class="band" id="reproductor"><div class="wrap">
+<section class="band view" id="reproductor" hidden><div class="wrap">
+<a class="back" href="#inicio">← Volver al inicio</a>
 <h2>Reproductor</h2><p class="lead">Elige videos de tu dispositivo y se ordenan como capítulos. Funciona mejor con MP4 o WebM.</p>
 <div class="player">
 <div><video id="vid" controls playsinline preload="metadata"></video><p class="msg" id="now">Aún no elegiste videos.</p></div>
@@ -243,7 +268,8 @@ footer{color:var(--mu);font-size:14px}
 </div>
 </div></section>
 
-<section class="band alt" id="amv"><div class="wrap">
+<section class="band view" id="amv" hidden><div class="wrap">
+<a class="back" href="#inicio">← Volver al inicio</a>
 <div class="top"><div><h2>Mis AMVs</h2><p class="lead" style="margin:0">Mis videos musicales con anime, en TikTok (VR FÉNIX) y YouTube (BlazePhoenix).</p></div><div class="row"><a class="btn go" href="https://www.tiktok.com/@kiritovr81" target="_blank" rel="noopener">Ver mi TikTok</a><a class="btn" href="https://www.youtube.com/@victorcenteno4905" target="_blank" rel="noopener">Ver mi canal en YouTube</a></div></div>
 <p class="msg" id="amvmsg"></p>
 <h3 style="margin:8px 0 12px">Mis videos en TikTok</h3>
@@ -259,14 +285,32 @@ footer{color:var(--mu);font-size:14px}
 <div class="grid" id="amvs"></div>
 </div></section>
 
-<section class="band" id="catalogo"><div class="wrap">
-<div class="top"><div><h2>Catálogo</h2><p class="lead" style="margin:0">Unos 400 títulos por género. Los días de la temporada van en horario de Japón.</p></div>
-<input id="cq" type="search" placeholder="Buscar en todo el catálogo" aria-label="Buscar en todo el catálogo"></div>
+<section class="band view" id="catalogo" hidden><div class="wrap">
+<a class="back" href="#inicio">← Volver al inicio</a>
+<div class="top"><div><h2>Catálogo</h2><p class="lead" style="margin:0">Todos los animes del mundo: más de 39 mil títulos para explorar por género, tipo y año.</p></div></div>
+<div class="card gs">
+<h3>Todo el anime del mundo</h3>
+<p class="msg" style="margin:0">Más de 39 mil títulos. Se descargan una sola vez (unos 2 MB) y después funcionan sin internet.</p>
+<input id="aq" type="search" maxlength="80" placeholder="Buscar entre todos los animes" aria-label="Buscar entre todos los animes">
+<div class="row">
+<select id="atype" aria-label="Tipo"><option value="-1">Todos los tipos</option><option value="0">Series</option><option value="1">Películas</option><option value="2">OVA</option><option value="3">ONA</option><option value="4">Especiales</option></select>
+<select id="asort" aria-label="Orden"><option value="0">Destacados</option><option value="1">Más recientes</option><option value="2">De la A a la Z</option></select>
+</div>
+<div class="tabs" id="agen" style="margin:0"></div>
+<p class="msg" id="amsg" style="margin:0">Cargando…</p>
+<div class="gsr" id="agrid"></div>
+<button type="button" id="amore" hidden>Ver más</button>
+<p class="msg" style="margin:0;font-size:13px">Datos: <a href="https://github.com/manami-project/anime-offline-database" target="_blank" rel="noopener">anime-offline-database</a>, actualizado en julio de 2026, bajo licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. La lista de esta página (catalogo.json) se comparte con la misma licencia. No incluye contenido para adultos.</p>
+</div>
+<h3 style="margin:28px 0 6px">Selección recomendada</h3>
+<p class="msg" style="margin:0 0 10px">618 títulos elegidos a mano. Los días de la temporada van en horario de Japón.</p>
+<input id="cq" type="search" placeholder="Buscar en la selección" aria-label="Buscar en la selección" style="margin-bottom:12px">
 <div class="tabs" id="ctabs"></div>
 <div id="cat"></div>
 </div></section>
 
-<section class="band alt" id="gratis"><div class="wrap">
+<section class="band view" id="gratis" hidden><div class="wrap">
+<a class="back" href="#inicio">← Volver al inicio</a>
 <h2>Ver gratis y legal</h2><p class="lead">Servicios oficiales. Casi todos tienen anuncios y su catálogo cambia según el país.</p>
 <div class="grid free">
 <a href="https://tubitv.com" target="_blank" rel="noopener"><b>Tubi</b><span>Gran catálogo gratis, sin cuenta</span></a>
@@ -302,6 +346,20 @@ LISTS["Guerra y militar"]=["The Saga of Tanya the Evil","Girls und Panzer","Gate
 LISTS["Romance y comedia"]=LISTS["Romance y comedia"].concat(["Clannad: After Story","Say I Love You","Tsurezure Children","Love, Chunibyo & Other Delusions","White Album 2","Tonikawa: Over the Moon for You","Rent-a-Girlfriend","Skip and Loafer","Kamisama Kiss","Skip Beat!","Peach Girl","Itazura na Kiss","Honey and Clover","Paradise Kiss","Nodame Cantabile","My Love Story!!","A Sign of Affection","Given","Sasaki and Miyano","Banana Fish","Domestic Girlfriend","Golden Time","School Rumble","Kare Kano","Monthly Girls' Nozaki-kun","Insomniacs After School","Wolf Girl and Black Prince","Sound! Euphonium"]);
 LISTS["Ciencia ficción"]=LISTS["Ciencia ficción"].concat(["Steins;Gate 0","Gantz","Texhnolyze","Trigun Stampede","Outlaw Star","Space Dandy","Bubblegum Crisis","Blame!","Appleseed","Metropolis","Time of Eve","Battle Angel Alita","Dimension W","Terror in Resonance","Tiger & Bunny","Space Battleship Yamato","Space Pirate Captain Harlock","Galaxy Express 999","Cyborg 009","Tekkonkinkreet","Expelled from Paradise","Accel World","Mawaru Penguindrum","Kaiba","Link Click","Sing a Bit of Harmony","Patema Inverted","Mars Red"]);
 LISTS["Fantasía e isekai"]=LISTS["Fantasía e isekai"].concat(["Slayers","Record of Lodoss War","The Twelve Kingdoms","Re:Creators","The Eminence in Shadow","Wise Man's Grandchild","Goblin Slayer","Miss Kobayashi's Dragon Maid","Hozuki's Coolheadedness","Noragami","Shaman King","Yu-Gi-Oh!","Tsubasa: Reservoir Chronicle","xxxHOLiC","Is It Wrong to Try to Pick Up Girls in a Dungeon?","Ranking of Kings","The Faraway Paladin","Black Butler","Berserk of Gluttony","Dorohedoro","Dragon Quest: The Adventure of Dai","Princess Tutu","Fate/Apocrypha","The Legend of the Legendary Heroes"]);
+
+LISTS["Clásicos"]=(LISTS["Clásicos"]||[]).concat(["Hunter x Hunter (1999)", "Lupin III: The Castle of Cagliostro", "Candy Candy", "Speed Racer", "Heidi, Girl of the Alps", "3000 Leagues in Search of Mother", "Urusei Yatsura", "Maison Ikkoku", "City Hunter", "Kimagure Orange Road", "Great Teacher Onizuka", "Hellsing", "Beyblade", "Medabots", "Hamtaro", "Ghost Stories", "Dr. Slump", "Love Hina", "Zatch Bell!", "Bobobo-bo Bo-bobo", "UFO Robot Grendizer", "Dragon Ball GT", "Digimon Tamers", "Mermaid Melody", "Tokyo Mew Mew"]);
+LISTS["Acción"]=(LISTS["Acción"]||[]).concat(["Boruto: Naruto Next Generations", "Jujutsu Kaisen 2", "Demon Slayer: Entertainment District Arc", "Attack on Titan: The Final Season", "Gachiakuta", "Sakamoto Days", "Wind Breaker", "Mashle: Magic and Muscles", "Undead Unluck", "Kill la Kill", "JoJo's Bizarre Adventure", "Blood Blockade Battlefront", "Noragami Aragoto", "Seraph of the End", "God Eater", "Darwin's Game", "Assassination Classroom", "Bungo Stray Dogs", "Kenichi: The Mightiest Disciple", "Zom 100: Bucket List of the Dead", "Dandadan 2", "Tower of God", "The God of High School", "Lookism", "Solo Leveling 2", "Dragon Ball Z Kai", "Fire Force 3", "Ninja Kamui", "Kagurabachi", "Akame ga Kill!"]);
+LISTS["Romance y comedia"]=(LISTS["Romance y comedia"]||[]).concat(["Fruits Basket: The Final", "Kaguya-sama: Ultra Romantic", "The Dangers in My Heart", "Horimiya: The Missing Pieces", "Tamako Love Story", "The Pet Girl of Sakurasou", "Nisekoi", "Snow White with the Red Hair", "My Happy Marriage", "Bloom Into You", "Chobits", "Plastic Memories", "More Than a Married Couple, But Not Lovers", "My Love Story with Yamada-kun at Lv999", "Shikimori's Not Just a Cutie", "Tomo-chan Is a Girl!", "The Girl I Like Forgot Her Glasses", "Teasing Master Takagi-san", "The Way of the Househusband", "Daily Lives of High School Boys", "Hinamatsuri", "Asobi Asobase", "Gabriel DropOut", "Handa-kun", "Spy x Family 2"]);
+LISTS["Fantasía e isekai"]=(LISTS["Fantasía e isekai"]||[]).concat(["The Devil Is a Part-Timer!", "Ascendance of a Bookworm", "So I'm a Spider, So What?", "Arifureta", "How a Realist Hero Rebuilt the Kingdom", "Restaurant to Another World", "In Another World With My Smartphone", "Tsukimichi: Moonlit Fantasy", "Mushoku Tensei 2", "Reincarnated as a Sword", "Campfire Cooking in Another World with My Absurd Skill", "I've Been Killing Slimes for 300 Years", "The Executioner and Her Way of Life", "Sword Art Online: Alicization", "Seirei Gensouki: Spirit Chronicles", "Black Summoner", "Banished from the Hero's Party", "The Wrong Way to Use Healing Magic", "Shangri-La Frontier", "Frieren 2", "Re:Zero 3", "That Time I Got Reincarnated as a Slime 3", "Witch Hat Atelier", "The Dragon Dentist"]);
+LISTS["Deportes"]=(LISTS["Deportes"]||[]).concat(["Haikyu!! To the Top", "Days", "Sk8 the Infinity", "Tsurune", "Burning Kabaddi", "Ahiru no Sora", "Cross Game", "Touch", "Major 2nd", "Hanebado!", "Blue Lock: Episode Nagi", "Stars Align", "Kuroko's Basketball: Last Game", "The Prince of Tennis II", "Yowamushi Pedal: Limit Break"]);
+LISTS["Ciencia ficción"]=(LISTS["Ciencia ficción"]||[]).concat(["Astra Lost in Space", "Carole & Tuesday", "Sonny Boy", "Wonder Egg Priority", "No. 6", "Darker than Black", "A Certain Scientific Railgun", "A Certain Magical Index", "Heavenly Delusion", "Ghost in the Shell: SAC_2045", "Blue Gender", "Eden of the East", "Dennou Coil", "Beatless", "Lazarus", "Orb: On the Movements of the Earth", "Gatchaman Crowds", "Psycho-Pass 3", "Mobile Suit Gundam: The Witch from Mercury 2"]);
+LISTS["Drama y misterio"]=(LISTS["Drama y misterio"]||[]).concat(["Kids on the Slope", "Wolf's Rain", "Haibane Renmei", "Oshi no Ko", "Blue Period", "Tokyo Magnitude 8.0", "Hanasaku Iroha", "The Tatami Galaxy", "Kakushigoto", "The Case Study of Vanitas", "Moriarty the Patriot", "Fruits Basket 2nd Season", "Your Lie in April OVA", "Hyouka OVA", "Bocchi the Rock! 2"]);
+LISTS["Películas"]=(LISTS["Películas"]||[]).concat(["The Tale of the Princess Kaguya", "Only Yesterday", "Porco Rosso", "Whisper of the Heart", "The Secret World of Arrietty", "When Marnie Was There", "Pom Poko", "Tokyo Godfathers", "Millennium Actress", "Ghost in the Shell (1995)", "Redline", "The Boy and the Beast", "Children of the Sea", "Lu Over the Wall", "Ride Your Wave", "I Want to Eat Your Pancreas", "Her Blue Sky", "The Garden of Words", "5 Centimeters per Second", "Josee, the Tiger and the Fish", "Dragon Ball Super: Super Hero", "One Piece Film: Gold", "One Piece: Stampede", "My Hero Academia: Two Heroes", "Haikyu!! The Dumpster Battle", "Demon Slayer: Infinity Castle", "Spy x Family Code: White", "Promare"]);
+LISTS["Mecha"]=(LISTS["Mecha"]||[]).concat(["Mobile Suit Gundam SEED Destiny", "Mobile Suit Gundam: Hathaway", "Mobile Suit Gundam SEED Freedom", "Knight's & Magic", "SSSS.Gridman", "SSSS.Dynazenon", "Gridman Universe", "Kuromukuro", "Captain Earth", "Star Driver", "Buddy Complex", "Granbelm", "Back Arrow", "Guilty Crown", "Gun x Sword", "Mazinger Z: Infinity", "Voltes V", "Patlabor 2: The Movie", "Brave Bang Bravern!", "Mobile Suit Gundam GQuuuuuuX"]);
+LISTS["Guerra y militar"]=(LISTS["Guerra y militar"]||[]).concat(["Golden Kamuy", "Valkyria Chronicles", "Arknights: Prelude to Dawn", "Cross Ange", "Kingdom 2", "Requiem for the Phantom", "Full Metal Panic! Invisible Victory", "Attack on Titan: The Final Season", "Zipang", "The Saga of Tanya the Evil: The Movie"]);
+LISTS["Terror y suspenso"]=(LISTS["Terror y suspenso"]||[]).concat(["Shiki", "Hellsing Ultimate", "Elfen Lied", "Future Diary", "Deadman Wonderland", "Tokyo Ghoul:re", "Devilman Crybaby", "Mononoke", "Ghost Hunt", "Boogiepop and Others", "Uzumaki", "Shadows House", "Summer Time Rendering", "Talentless Nana", "Kakegurui", "Akudama Drive", "Ajin: Demi-Human", "Dororo", "Vampire Knight", "Blood+", "Parasyte: The Maxim", "Another", "Higurashi: When They Cry", "Junji Ito Collection", "Hell Girl", "Paranoia Agent", "The Promised Neverland", "Mieruko-chan", "Zombieland Saga", "Gyo"]);
+LISTS["Vida cotidiana"]=(LISTS["Vida cotidiana"]||[]).concat(["Non Non Biyori", "Laid-Back Camp", "Silver Spoon", "Bunny Drop", "Flying Witch", "Aria the Animation", "Hidamari Sketch", "Shirobako", "A Place Further than the Universe", "Sweetness and Lightning", "Poco's Udon World", "My Roommate Is a Cat", "Tamako Market", "Kiniro Mosaic", "Encouragement of Climb", "Super Cub", "Barakamon", "K-On!", "Nichijou", "Azumanga Daioh", "Lucky Star", "Natsume's Book of Friends", "Mushishi", "Miss Kobayashi's Dragon Maid", "The Disastrous Life of Saiki K."]);
+Object.keys(LISTS).forEach(function(k){var seen={};LISTS[k]=LISTS[k].filter(function(n){var l=n.toLowerCase();if(seen[l])return false;seen[l]=1;return true})});
 
 var cat="season",cq="";
 function $(id){return document.getElementById(id)}
@@ -353,6 +411,9 @@ $("f").addEventListener("submit",function(e){
 $("cq").addEventListener("input",function(e){cq=e.target.value;renderCat()});
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;
+  var al=t.getAttribute("data-al");if(al!==null){var ar=ALL&&ALL[+al];if(ar){addItem(ar[0],-1);save();render();t.outerHTML='<span class="in">En tu lista</span>'}return}
+  var ag=t.getAttribute("data-ag");if(ag!==null){aGen=+ag;aChips();aFilter();return}
+  if(t.id==="amore"){if(ALL)aMore();else aLoad();return}
   var f=t.getAttribute("data-f");if(f){filter=f;askDel=-1;render();return}
   var c=t.getAttribute("data-c");if(c){cat=c;cq="";$("cq").value="";renderCat();return}
   var s=t.getAttribute("data-add");if(s!==null){var r=shown[+s];if(r){addItem(r[0],r[1]);save();render()}return}
@@ -448,6 +509,54 @@ $("file").addEventListener("change",function(e){
   r.readAsDataURL(f);
 });
 $("unpick").addEventListener("click",function(){setBg(null);try{localStorage.removeItem(BGK)}catch(x){}});
+
+/* Todo el anime: lista completa en catalogo.json, se descarga una vez */
+var ALL=null,ALLS=null,AGEN=[],ATYPES=[],APRE=[],aLoading=false,aView=[],aShown=0,aGen=-1,aQ="",aTimer=0,aColl=null;
+function aNorm(x){return String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+function aPic(c){if(!c)return"";var m=/^(\d+):(.*)$/.exec(c);var u=m?(APRE[+m[1]]||"")+m[2]:c;return /^https:\/\//.test(u)?u:""}
+function aLoad(){if(ALL||aLoading)return;aLoading=true;$("amore").hidden=true;$("amsg").textContent="Descargando el catálogo completo…";
+  fetch("catalogo.json").then(function(res){if(!res.ok)throw new Error("http");
+    if(!res.body||!res.body.getReader||!window.TextDecoder)return res.json();
+    var rd=res.body.getReader(),parts=[],got=0;
+    function pump(){return rd.read().then(function(c){if(c.done)return;parts.push(c.value);got+=c.value.length;
+      $("amsg").textContent="Descargando el catálogo completo… "+(got/1048576).toFixed(1).replace(".",",")+" MB";return pump()})}
+    return pump().then(function(){var all=new Uint8Array(got),o=0;parts.forEach(function(p){all.set(p,o);o+=p.length});return JSON.parse(new TextDecoder("utf-8").decode(all))})
+  }).then(function(j){ALL=j.datos;AGEN=j.generos||[];ATYPES=j.tipos||[];APRE=j.prefijos||[];
+    ALLS=new Array(ALL.length);for(var i=0;i<ALL.length;i++)ALLS[i]=aNorm(ALL[i][0]+"|"+ALL[i][1]);
+    aChips();aFilter();
+  }).catch(function(){aLoading=false;$("amsg").textContent="No se pudo cargar el catálogo completo. Revisa tu conexión a internet.";
+    var b=$("amore");b.textContent="Reintentar";b.hidden=false})}
+function aChips(){$("agen").innerHTML='<button type="button" data-ag="-1" aria-pressed="'+(aGen<0)+'">Todos</button>'+
+  AGEN.map(function(g,i){return'<button type="button" data-ag="'+i+'" aria-pressed="'+(aGen===i)+'">'+esc(g)+'</button>'}).join("")}
+function aFilter(){if(!ALL)return;var raw=$("aq").value.trim(),q=aNorm(raw),t=+$("atype").value,so=+$("asort").value,bit=aGen>=0?(1<<aGen):0,res=[];aQ=q;
+  for(var i=0;i<ALL.length;i++){var row=ALL[i];if(t>=0&&row[2]!==t)continue;if(bit&&!(row[7]&bit))continue;if(q&&ALLS[i].indexOf(q)<0)continue;res.push(i)}
+  if(so===1)res.sort(function(a,b){return(ALL[b][4]||0)-(ALL[a][4]||0)||a-b});
+  else if(so===2){aColl=aColl||new Intl.Collator("es",{sensitivity:"base",ignorePunctuation:true});res.sort(function(a,b){return aColl.compare(ALL[a][0],ALL[b][0])})}
+  else if(q){var t0=[],t1=[],t2=[];res.forEach(function(i){var f="|"+ALLS[i]+"|";
+    if(f.indexOf("|"+q+"|")>=0)t0.push(i);else if(f.indexOf("|"+q)>=0)t1.push(i);else t2.push(i)});res=t0.concat(t1,t2)}
+  aView=res;aShown=0;$("agrid").innerHTML="";aMore();
+  $("amsg").textContent=res.length?res.length.toLocaleString("es-AR")+(res.length===1?" título":" títulos")+(raw?" para «"+raw+"»":"")+".":"No se encontró ningún anime con esos filtros. Prueba con otro nombre, en inglés o en japonés."}
+function aMore(){if(!ALL)return;var have={};items.forEach(function(x){have[x.name.toLowerCase()]=1});
+  var end=Math.min(aShown+48,aView.length),h="";
+  for(var k=aShown;k<end;k++){var i=aView[k],row=ALL[i],img=aPic(row[8]),sub="";
+    if(aQ&&aNorm(row[0]).indexOf(aQ)<0&&row[1]){var sy=row[1].split("|");for(var n=0;n<sy.length;n++){if(aNorm(sy[n]).indexOf(aQ)>=0){sub=sy[n];break}}}
+    var meta=[ATYPES[row[2]]||"",row[4]||"",row[3]?row[3]+" ep.":"",row[6]?"★ "+(row[6]/10).toFixed(1).replace(".",","):"",row[5]===1?"En emisión":row[5]===2?"Próximamente":""].filter(function(x){return x!==""}).join(", ");
+    h+='<div class="gp">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="gph"></div>')+'<b>'+esc(row[0])+'</b>'+(sub?'<small class="alt">'+esc(sub)+'</small>':'')+'<small>'+esc(meta)+'</small>'+
+      (have[row[0].toLowerCase()]?'<span class="in">En tu lista</span>':'<button type="button" data-al="'+i+'">Agregar</button>')+'</div>'}
+  $("agrid").insertAdjacentHTML("beforeend",h);aShown=end;var b=$("amore");b.textContent="Ver más";b.hidden=aShown>=aView.length}
+$("aq").addEventListener("input",function(){clearTimeout(aTimer);aTimer=setTimeout(aFilter,220)});
+$("atype").addEventListener("change",aFilter);$("asort").addEventListener("change",aFilter);
+document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.parentNode&&t.parentNode.className==="gp"){var d=document.createElement("div");d.className="gph";t.parentNode.replaceChild(d,t)}},true);
+
+/* Secciones: se muestra una a la vez */
+var VIEWS=["semana","lista","reproductor","amv","catalogo","gratis"];
+function route(){var h=location.hash.replace("#","");if(VIEWS.indexOf(h)<0)h="inicio";
+  var home=h==="inicio";$("hero").hidden=!home;$("inicio").hidden=!home;
+  VIEWS.forEach(function(v){$(v).hidden=v!==h});
+  var links=document.querySelectorAll(".scroll a");for(var i=0;i<links.length;i++){if(links[i].getAttribute("href")==="#"+h)links[i].setAttribute("aria-current","page");else links[i].removeAttribute("aria-current")}
+  if(h==="catalogo")aLoad();
+  window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);route();
 
 /* TikTok: se carga solo cuando hace falta, para que la página abra rápido */
 var ttDone=false;

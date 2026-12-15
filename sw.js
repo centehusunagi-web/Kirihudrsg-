@@ -1,4 +1,4 @@
-const CACHE = "mis-animes-v8";
+const CACHE = "mis-animes-v13";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
