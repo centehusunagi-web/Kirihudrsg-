@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Mis animes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#ffffff;--ink:#15161c;--mu:#5a5e6d;--sf:#f1f2f6;--ln:#dcdfe7;--red:#d0142c;--hero:#d0142c;--acc:#1f4fd6;--ok:#16794a}
@@ -104,7 +105,13 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:bl
 footer{color:var(--mu);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 [hidden]{display:none!important}img{max-width:100%}
-.tt{max-width:780px;overflow:hidden;border-radius:14px}
+.tt{max-width:780px;overflow:hidden;border-radius:14px;margin-top:12px}
+.ttcard{background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:18px;display:grid;gap:12px;max-width:780px}
+.ttcard p{margin:0}.ttcard small{color:var(--mu);font-size:13px}
+.tthead{display:flex;gap:14px;align-items:center}
+.ttav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 22px "Chakra Petch",sans-serif;color:#fff;background:linear-gradient(135deg,#d0142c,#2b2f3a);flex:none}
+.tthead b{display:block;font:700 22px/1.1 "Chakra Petch",sans-serif}.tthead span{color:var(--mu)}
+.ttstats{display:flex;gap:28px}.ttstats b{display:block;font:700 26px/1 "Chakra Petch",sans-serif}.ttstats span{font-size:14px;color:var(--mu)}
 .card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
 </style>
 </head>
@@ -240,10 +247,16 @@ footer{color:var(--mu);font-size:14px}
 <div class="top"><div><h2>Mis AMVs</h2><p class="lead" style="margin:0">Mis videos musicales con anime, en TikTok (VR FÉNIX) y YouTube (BlazePhoenix).</p></div><div class="row"><a class="btn go" href="https://www.tiktok.com/@kiritovr81" target="_blank" rel="noopener">Ver mi TikTok</a><a class="btn" href="https://www.youtube.com/@victorcenteno4905" target="_blank" rel="noopener">Ver mi canal en YouTube</a></div></div>
 <p class="msg" id="amvmsg"></p>
 <h3 style="margin:8px 0 12px">Mis videos en TikTok</h3>
-<div class="tt"><blockquote class="tiktok-embed" cite="https://www.tiktok.com/@kiritovr81" data-unique-id="kiritovr81" data-embed-type="creator" style="max-width:780px;min-width:288px;margin:0"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@kiritovr81?refer=creator_embed">@kiritovr81 en TikTok</a></section></blockquote></div>
+<div class="ttcard" id="ttcard">
+<div class="tthead"><div class="ttav" aria-hidden="true">VR</div><div><b>VR FÉNIX</b><span>@kiritovr81</span></div></div>
+<p>Videos AMV de anime de calidad y emocionantes 🇦🇷</p>
+<div class="ttstats"><div><b>1257</b><span>Seguidores</span></div><div><b>15,5 mil</b><span>Me gusta</span></div></div>
+<small>Cifras de diciembre de 2026.</small>
+<div class="row"><a class="btn go" href="https://www.tiktok.com/@kiritovr81" target="_blank" rel="noopener">Seguir en TikTok</a><button type="button" id="ttload">Ver mis videos aquí</button></div>
+</div>
+<div class="tt" id="ttbox" hidden></div>
 <h3 style="margin:28px 0 12px">Mis videos en YouTube</h3>
 <div class="grid" id="amvs"></div>
-<script async src="https://www.tiktok.com/embed.js"></script>
 </div></section>
 
 <section class="band" id="catalogo"><div class="wrap">
@@ -435,6 +448,14 @@ $("file").addEventListener("change",function(e){
   r.readAsDataURL(f);
 });
 $("unpick").addEventListener("click",function(){setBg(null);try{localStorage.removeItem(BGK)}catch(x){}});
+
+/* TikTok: se carga solo cuando hace falta, para que la página abra rápido */
+var ttDone=false;
+function loadTT(){if(ttDone)return;ttDone=true;var box=$("ttbox");
+  box.innerHTML='<blockquote class="tiktok-embed" cite="https://www.tiktok.com/@kiritovr81" data-unique-id="kiritovr81" data-embed-type="creator" style="max-width:780px;min-width:288px;margin:0"><section><a target="_blank" rel="noopener" href="https://www.tiktok.com/@kiritovr81?refer=creator_embed">@kiritovr81 en TikTok</a></section></blockquote>';
+  box.hidden=false;var sc=document.createElement("script");sc.async=true;sc.src="https://www.tiktok.com/embed.js";document.body.appendChild(sc);$("ttload").hidden=true}
+$("ttload").addEventListener("click",loadTT);
+if("IntersectionObserver" in window){var ttObs=new IntersectionObserver(function(en){if(en[0].isIntersecting){loadTT();ttObs.disconnect()}},{rootMargin:"300px"});ttObs.observe($("ttcard"))}
 
 /* App instalable */
 var deferred=null,standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
