@@ -94,7 +94,6 @@ $("f").addEventListener("submit",function(e){
 $("cq").addEventListener("input",function(e){cq=e.target.value;renderCat()});
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;
-  var cp=t.getAttribute("data-cap");if(cp!==null){capOpen(+cp);return}
   var nt=t.getAttribute("data-nt");if(nt!==null){nOpen(nt);return}
   var nv=t.getAttribute("data-nv");if(nv!==null){nSet(num(nv,1,10));return}
   if(t.id==="ndel"){nSet(0);return}
@@ -315,28 +314,6 @@ function tvFetch(){if(TV.busy)return;TV.busy=true;var my=++TV.req;$("tvmore").hi
   }).then(function(){if(my!==TV.req)return;TV.busy=false;var b=$("tvmore");b.textContent=TV.err?"Reintentar":"Cargar más";b.hidden=!(TV.next||TV.err)})}
 $("tmodal").addEventListener("click",function(e){if(e.target===$("tmodal"))trClose()});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("nmodal").hidden)nClose();else if(!$("tmodal").hidden)trClose()});
-
-/* Capítulos gratis: SOLO listas o videos de canales oficiales (los dueños del anime), nunca copias subidas por otros.
-   Para agregar otra serie, copia una línea y cambia los datos:
-   - lista: el código que sigue a "list=" en la dirección de la lista de YouTube
-   - video: en lugar de lista, el código de 11 letras de un solo video */
-var CAPS=[
-  {titulo:"Saint Seiya: The Lost Canvas", canal:"TMS Anime Latino", idioma:"Español latino", info:"8 capítulos", lista:"PLhLIuhReJ4cdBHMqS5mOfRjfIVYb3CSQT", img:"https://cdn.myanimelist.net/images/anime/8/75546.jpg"},
-  {titulo:"Kenichi: El discípulo más fuerte", canal:"Anime! on TMS", idioma:"Doblaje en español", info:"14 capítulos", lista:"PLj2Ugc-vxcWFY6YqMWEUqnwJ8F8Ppp_h-", img:"https://cdn.myanimelist.net/images/anime/9/75515.jpg"},
-  {titulo:"Yowamushi Pedal: Grande Road", canal:"TMS Anime Latino", idioma:"Subtítulos en español", info:"25 capítulos", lista:"PLhLIuhReJ4cdhlYwrTJqQZMUd49UQydFU", img:"https://cdn.myanimelist.net/images/anime/12/67799.jpg"},
-  {titulo:"Brave 10", canal:"TMS Anime Latino", idioma:"Subtítulos en español", info:"12 capítulos", lista:"PLhLIuhReJ4ccqolG-O1egrKIUzhoL19KM", img:"https://cdn.myanimelist.net/images/anime/1704/143834.jpg"},
-  {titulo:"Todo TMS Anime Latino", canal:"TMS Anime Latino", idioma:"Español latino", info:"Dr. Stone, Megalobox, Lupin III y más", lista:"UUQNS2WJVOY7fkv2hDJtaw2Q", img:"https://cdn.myanimelist.net/images/anime/1613/102576.jpg"},
-  {titulo:"Attack on Titan: temporada 1", canal:"Crunchyroll", idioma:"Doblaje latino y subtítulos", info:"Por tiempo limitado", video:"wPt0FJ1d0Tk", img:"https://cdn.myanimelist.net/images/anime/10/47347.jpg"}
-];
-function listOk(x){return(typeof x==="string"&&/^(PL|UU)[\w-]{10,40}$/.test(x))?x:""}
-function capRender(){$("capgrid").innerHTML=CAPS.map(function(c,i){var t=str(c&&c.titulo,120);if(!t||!(listOk(c.lista)||ytOk(c.video)))return"";
-  return'<div class="gp">'+cover(safeImg(c.img),0)+'<b>'+esc(t)+'</b><small>'+esc([str(c.idioma,60),str(c.info,80)].filter(function(x){return x}).join(" · "))+'</small>'+
-    '<small>Canal oficial: '+esc(str(c.canal,60))+'</small><button type="button" class="go" data-cap="'+i+'">▶ Ver capítulos</button></div>'}).join("")}
-function capOpen(i){var c=CAPS[i];if(!c)return;var t=str(c.titulo,120),l=listOk(c.lista),v=l?"":ytOk(c.video);if(!t||(!l&&!v))return;
-  trOpenModal(t);var box=$("tvid"),m=$("tmsg");box.textContent="";m.textContent=l?"Toca el ícono de lista del reproductor para elegir el capítulo. ":"";
-  var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+(l?"videoseries?list="+l+"&":v+"?")+"autoplay=1&rel=0";f.title="Capítulos de "+t;
-  f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";box.appendChild(f);
-  m.appendChild(trLink(l?"https://www.youtube.com/playlist?list="+l:"https://www.youtube.com/watch?v="+v,"Abrir en YouTube"))}
 
 /* Puntuación: la nota de los fans (AniList, MyAnimeList y otros) y la nota de cada visitante (solo en su dispositivo) */
 function scTxt(s){return s>0?"★ "+(s/10).toFixed(1).replace(".",","):""}
@@ -569,5 +546,5 @@ $("wipe").addEventListener("click",function(){var b=$("wipe");
   $("wipemsg").textContent="Listo: se borraron tu lista, tu perfil, tus ajustes, tu portada, tus videos, tus votos y tus notas de este dispositivo."});
 sLoad();applySet();proRender();coverApply();secRender();
 
-nLoad();vLoad();load();render();vlist();amvRender();capRender();
+nLoad();vLoad();load();render();vlist();amvRender();
 }
