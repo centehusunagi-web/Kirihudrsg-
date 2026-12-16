@@ -94,6 +94,10 @@ $("f").addEventListener("submit",function(e){
 $("cq").addEventListener("input",function(e){cq=e.target.value;renderCat()});
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t)return;
+  var pcx=t.getAttribute("data-pc");if(pcx!==null){pcOpen(num(pcx,0,PC.length-1));return}
+  if(t.id==="pcback"){pcBack();return}
+  if(t.id==="pcprev"){pcOpen(pcCur-1);return}
+  if(t.id==="pcnext"){pcOpen(pcCur+1);return}
   var nt=t.getAttribute("data-nt");if(nt!==null){nOpen(nt);return}
   var nv=t.getAttribute("data-nv");if(nv!==null){nSet(num(nv,1,10));return}
   if(t.id==="ndel"){nSet(0);return}
@@ -315,6 +319,35 @@ function tvFetch(){if(TV.busy)return;TV.busy=true;var my=++TV.req;$("tvmore").hi
 $("tmodal").addEventListener("click",function(e){if(e.target===$("tmodal"))trClose()});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("nmodal").hidden)nClose();else if(!$("tmodal").hidden)trClose()});
 
+/* Manga y cómics: Pepper&Carrot (Pimienta y Zanahoria), de David Revoy, licencia CC BY 4.0.
+   Las páginas se cargan desde peppercarrot.com, el sitio oficial del cómic, una tras otra hasta el final del episodio. */
+var PC=["Potion-of-Flight|Poción de vuelo","Rainbow-potions|Las pociones arco iris","The-secret-ingredients|Los ingredientes secretos","Stroke-of-genius|Golpe de genialidad",
+  "Special-holiday-episode|Episodio especial de Navidad","The-Potion-Contest|El concurso de pociones","The-Wish|El deseo","Pepper-s-Birthday-Party|El cumpleaños de Pimienta",
+  "The-Remedy|El antídoto","Summer-Special|Especial de verano","The-Witches-of-Chaosah|Las brujas de Chaosah","Autumn-Clearout|Limpieza de otoño","The-Pyjama-Party|La fiesta del pijama",
+  "The-Dragon-s-Tooth|El diente de dragón","The-Crystal-Ball|La bola de cristal","The-Sage-of-the-Mountain|El Sabio de la Montaña","A-Fresh-Start|Un nuevo comienzo",
+  "The-Encounter|El encuentro","Pollution|Polución","The-Picnic|El pícnic","The-Magic-Contest|El concurso de magia","The-Voting-System|El sistema de voto",
+  "Take-a-Chance|Aprovechar la oportunidad","The-Unity-Tree|El árbol de Unidad","There-are-no-Shortcuts|No hay atajos","Books-Are-Great|Los libros son geniales",
+  "Coriander-s-Invention|El invento de Celandria","The-Festivities|Los festejos","Destroyer-of-Worlds|El Destructor de Mundos","Need-a-Hug|Necesito un abrazo",
+  "The-Fight|El combate","The-Battlefield|El campo de batalla","Spell-of-War|Hechizo de guerra","The-Knighting-of-Shichimi|La investidura de Shichimi",
+  "The-Reflection|El reflejo","The-Surprise-Attack|El ataque sorpresa","The-Tears-of-the-Phoenix|Las lágrimas del Fénix","The-Healer|La Curandera","The-Tavern|La Taberna"];
+var PCB="https://www.peppercarrot.com/0_sources/",pcCur=-1,pcGen=0;
+function pcN(i){return(i<9?"0":"")+(i+1)}
+function pcSlug(i){return"ep"+pcN(i)+"_"+PC[i].split("|")[0]}
+function pcName(i){return PC[i].split("|")[1]}
+function pcLast(){var n=-1;try{var v=localStorage.getItem("mis-animes-pc");if(v!==null)n=num(v,0,PC.length-1)}catch(e){}return n}
+function pcList(){var last=pcLast();$("pcl").innerHTML=PC.map(function(x,i){return'<button type="button" data-pc="'+i+'"'+(i===last?' class="last" aria-current="true"':'')+'><b>'+(i+1)+'</b><span>'+esc(pcName(i))+(i===last?' · aquí quedaste':'')+'</span></button>'}).join("")}
+function pcImg(i,p){return PCB+pcSlug(i)+"/low-res/es_Pepper-and-Carrot_by-David-Revoy_E"+pcN(i)+"P"+(p<10?"0":"")+p+".jpg"}
+function pcOpen(i){if(i<0||i>=PC.length)return;pcCur=i;var gen=++pcGen,box=$("pcpages"),got=0;box.textContent="";
+  $("pcl").hidden=true;$("pcr").hidden=false;$("pct").textContent="Episodio "+(i+1)+": "+pcName(i);$("pcmsg").textContent="Cargando el episodio…";
+  $("pccred").href="https://www.peppercarrot.com/es/webcomic/"+pcSlug(i)+"__sources.html";$("pcprev").disabled=i===0;$("pcnext").disabled=i===PC.length-1;
+  try{localStorage.setItem("mis-animes-pc",String(i))}catch(e){}
+  function add(p){if(p>60)return;var im=new Image();im.alt=p?"Página "+p:"Título del episodio";
+    im.onload=function(){if(gen!==pcGen)return;box.appendChild(im);got++;$("pcmsg").textContent="Cargando…";add(p+1)};
+    im.onerror=function(){if(gen!==pcGen)return;if(p===0){add(1);return}$("pcmsg").textContent=got?"Fin del episodio "+(i+1)+".":"No se pudo cargar este episodio. Revisa tu conexión y vuelve a intentarlo."};
+    im.src=pcImg(i,p)}
+  add(0);try{$("pcr").scrollIntoView({block:"start"})}catch(e){}}
+function pcBack(){pcGen++;$("pcr").hidden=true;$("pcpages").textContent="";$("pcl").hidden=false;pcList()}
+
 /* Puntuación: la nota de los fans (AniList, MyAnimeList y otros) y la nota de cada visitante (solo en su dispositivo) */
 function scTxt(s){return s>0?"★ "+(s/10).toFixed(1).replace(".",","):""}
 function cover(img,s){return'<div class="cv">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="gph"></div>')+(s>0?'<span class="sc">'+scTxt(s)+'</span>':'')+'</div>'}
@@ -434,7 +467,7 @@ function vVote(v){var k=v.charAt(0),i=num(v.slice(1),0,99999),a;
   else if(k==="e"){a=ALL&&ALL[i];if(!a)return;VOT.e={n:a[0],p:AMV.id,i:aPic(a[8]),s:a[6]||0}}
   else return;vSave();vtRender()}
 
-var VIEWS=["semana","lista","reproductor","amv","catalogo","trailers","votar","gratis","ajustes"];
+var VIEWS=["semana","lista","reproductor","amv","catalogo","trailers","votar","manga","gratis","ajustes"];
 function route(){var h=location.hash.replace("#","");if(VIEWS.indexOf(h)<0)h="inicio";
   var home=h==="inicio";$("hero").hidden=!home;$("inicio").hidden=!home;
   VIEWS.forEach(function(v){$(v).hidden=v!==h});
@@ -442,6 +475,7 @@ function route(){var h=location.hash.replace("#","");if(VIEWS.indexOf(h)<0)h="in
   if(h==="catalogo")aLoad();
   if(h==="trailers")tvLoad();
   if(h==="votar")vtTab(VT);
+  if(h!=="manga"&&!$("pcr").hidden)pcBack();
   if(!$("tmodal").hidden)trClose();
   if(!$("nmodal").hidden)nClose();
   window.scrollTo(0,0)}
@@ -546,5 +580,5 @@ $("wipe").addEventListener("click",function(){var b=$("wipe");
   $("wipemsg").textContent="Listo: se borraron tu lista, tu perfil, tus ajustes, tu portada, tus videos, tus votos y tus notas de este dispositivo."});
 sLoad();applySet();proRender();coverApply();secRender();
 
-nLoad();vLoad();load();render();vlist();amvRender();
+nLoad();vLoad();load();render();vlist();amvRender();pcList();
 }
