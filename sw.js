@@ -1,8 +1,8 @@
 /* Mis animes: copia sin conexión.
    Seguridad: solo guarda archivos propios que llegaron bien (nunca páginas de error,
    redirecciones ni contenido de otros sitios), así una falla no puede quedar guardada como la app. */
-const CACHE = "mis-animes-v30";
-const CORE = ["./", "./index.html", "./app.js?v=30", "./tema.js?v=24", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "mis-animes-v32";
+const CORE = ["./", "./index.html", "./app.js?v=32", "./tema.js?v=24", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).catch(() => {}));
@@ -26,10 +26,11 @@ self.addEventListener("fetch", (e) => {
   const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
   if (!sameOrigin && !isFont) return;
 
-  // Páginas: primero internet (para ver cambios); sin conexión, la copia guardada.
+  // Páginas: siempre se pide a internet la versión más nueva (sin usar la copia temporal del navegador,
+  // que GitHub deja guardada hasta 10 minutos); sin conexión, la copia guardada.
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin", redirect: "manual" }).then((res) => {
         const scope = new URL(self.registration.scope).pathname;
         const isApp = sameOrigin && (url.pathname === scope || url.pathname === scope + "index.html");
         if (isApp && good(res)) {
