@@ -111,6 +111,7 @@ document.addEventListener("click",function(e){
   var sz=t.getAttribute("data-sz");if(sz!==null){SET.zoom=+sz;applySet();sSave();return}
   var fxm=t.getAttribute("data-fx");if(fxm!==null){if(["auto","snow","rain","off"].indexOf(fxm)>=0){SET.fx=fxm;sSave();sUI();fxStart()}return}
   var ctm=t.getAttribute("data-cat");if(ctm!==null){if(ctm==="on"||ctm==="off"){SET.cat=ctm;sSave();sUI();catStart()}return}
+  var cvm=t.getAttribute("data-catv");if(cvm!==null){if(cvm==="on"||cvm==="off"){SET.catv=cvm;sSave();sUI();if(cvm==="on"&&CATS.length){CATX.gest=true;meow(catGet("michi")?catGet("michi").d.pitch:1)}}return}
   if(t.id==="tclose"){trClose();return}
   var tq=t.getAttribute("data-tq");if(tq!==null){trOpen(tq);return}
   var tv=t.getAttribute("data-tv");if(tv!==null){var ta=TV.res[+tv];if(ta){trOpenModal(gName(ta));trShow(gName(ta),trId(ta))}return}
@@ -511,7 +512,7 @@ var SET={theme:"dark",zoom:1,bright:100,hc:false},PRO={name:"",gender:"",photo:"
 var HEROIMG=document.querySelector(".hero-img"),HERO0=HEROIMG?HEROIMG.getAttribute("src"):"";
 /* Solo se aceptan valores válidos: si algo guardado está dañado o fue alterado, se ignora */
 function sClean(s){s=(s&&typeof s==="object")?s:{};return{theme:["dark","light","auto"].indexOf(s.theme)>=0?s.theme:"dark",zoom:[1,1.15,1.3].indexOf(s.zoom)>=0?s.zoom:1,
-  bright:(typeof s.bright==="number"&&s.bright>=70&&s.bright<=130)?Math.round(s.bright/5)*5:100,hc:s.hc===true,fx:["auto","snow","rain","off"].indexOf(s.fx)>=0?s.fx:"auto",cat:s.cat==="off"?"off":"on"}}
+  bright:(typeof s.bright==="number"&&s.bright>=70&&s.bright<=130)?Math.round(s.bright/5)*5:100,hc:s.hc===true,fx:["auto","snow","rain","off"].indexOf(s.fx)>=0?s.fx:"auto",cat:s.cat==="off"?"off":"on",catv:s.catv==="off"?"off":"on"}}
 function okPhoto(u){return typeof u==="string"&&u.length<400000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(u)}
 function okCover(u){return typeof u==="string"&&u.length<4000000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+=*$/.test(u)}
 function sLoad(){try{SET=sClean(JSON.parse(localStorage.getItem(SK)||"{}"))}catch(e){SET=sClean({})}
@@ -528,6 +529,7 @@ function sUI(){var i,b=document.querySelectorAll("[data-st]");for(i=0;i<b.length
   $("sbright").value=SET.bright;$("sbv").textContent=SET.bright+" %";$("shc").checked=!!SET.hc;
   b=document.querySelectorAll("[data-fx]");for(i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-fx")===SET.fx));
   b=document.querySelectorAll("[data-cat]");for(i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-cat")===SET.cat));
+  b=document.querySelectorAll("[data-catv]");for(i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-catv")===SET.catv));
   $("fxmsg").textContent=(SET.fx==="auto"&&fxReduced())?"Tu dispositivo pide menos movimiento, así que en Automático el efecto queda apagado.":"Automático: nieve en las fiestas y en invierno, lluvia el resto del año."}
 function initials(n){var p=n.trim().split(/\s+/).filter(function(x){return x});return p.length?(p[0][0]+(p[1]?p[1][0]:"")).toUpperCase():"?"}
 function proRender(){var n=PRO.name.trim(),ph=okPhoto(PRO.photo)?PRO.photo:"";
@@ -588,21 +590,29 @@ function fxTick(t){if(!fxCtx)return;fxRaf=requestAnimationFrame(fxTick);var dt=f
 window.addEventListener("resize",function(){if(fxCv)fxSize()});
 if(window.matchMedia){try{matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",function(){sUI();fxStart()})}catch(e){}}
 
-/* Michi, el gato de Mis animes: camina por abajo de la pantalla, juega con una pelota cuando tocas un lugar vacío,
-   ronronea si lo tocas a él y da un consejo al entrar a cada sección. No recibe toques: nunca tapa un botón.
-   Se oculta en Ajustes → Apariencia. */
-var CAT_SVG='<svg viewBox="0 0 84 60" aria-hidden="true"><g class="ct-tail"><path d="M18 36C6 32 4 16 13 9"/></g>'+
+/* Gatos de Mis animes: Michi te ayuda en cada sección y Mochi, la guardiana, avisa cuando la página bloquea algo.
+   Caminan por toda la pantalla, juegan con una pelota si tocas un lugar vacío, ronronean si los tocas y duermen si no hay
+   actividad (Mochi se queda de guardia con los ojos brillando). No reciben toques: nunca tapan un botón.
+   La voz se crea con el sintetizador de sonido del navegador, sin archivos. Se ocultan o se silencian en Ajustes → Apariencia. */
+function catSvg(o){return'<svg viewBox="0 0 84 60" aria-hidden="true"><g class="ct-tail"><path d="M18 36C6 32 4 16 13 9"/></g>'+
   '<g class="ct-leg l1"><rect x="20" y="38" width="6" height="17" rx="3"/></g><g class="ct-leg l2"><rect x="29" y="39" width="6" height="16" rx="3"/></g>'+
   '<g class="ct-leg l3"><rect x="47" y="39" width="6" height="16" rx="3"/></g><g class="ct-leg l4"><rect x="56" y="38" width="6" height="17" rx="3"/></g>'+
-  '<ellipse class="ct-fur" cx="40" cy="36" rx="25" ry="12"/><ellipse class="ct-belly" cx="42" cy="42" rx="14" ry="5"/>'+
+  '<ellipse class="ct-fur" cx="40" cy="36" rx="25" ry="12"/><ellipse class="ct-belly" cx="42" cy="42" rx="14" ry="5"/>'+(o.back||"")+
   '<polygon class="ct-fur" points="55,17 57,3 64,13"/><polygon class="ct-fur" points="66,13 73,3 75,17"/><polygon class="ct-ear" points="57.5,14 58.5,7 62,12.5"/><polygon class="ct-ear" points="68,12.5 71.5,7 72.5,14"/>'+
-  '<circle class="ct-fur" cx="65" cy="24" r="12"/><g class="ct-eyes"><ellipse class="ct-eye" cx="60.5" cy="23" rx="2.4" ry="3.2"/><ellipse class="ct-eye" cx="69.5" cy="23" rx="2.4" ry="3.2"/>'+
+  '<circle class="ct-fur" cx="65" cy="24" r="12"/>'+(o.head||"")+
+  '<ellipse class="ct-glow" cx="60.5" cy="23" rx="4.6" ry="5.2"/><ellipse class="ct-glow" cx="69.5" cy="23" rx="4.6" ry="5.2"/>'+
+  '<g class="ct-eyes"><ellipse class="ct-eye" cx="60.5" cy="23" rx="2.4" ry="3.2"/><ellipse class="ct-eye" cx="69.5" cy="23" rx="2.4" ry="3.2"/>'+
   '<rect class="ct-pupil" x="60" y="20.6" width="1" height="4.8" rx=".5"/><rect class="ct-pupil" x="69" y="20.6" width="1" height="4.8" rx=".5"/></g>'+
   '<path class="ct-nose" d="M63.6 27.6h2.8l-1.4 1.8z"/><path class="ct-line" d="M65 29.4c-.6 1.2-1.8 1.4-2.6.8M65 29.4c.6 1.2 1.8 1.4 2.6.8"/>'+
-  '<path class="ct-line" d="M58 28l-7-1.2M58 29.6l-7 .6M72 28l7-1.2M72 29.6l7 .6"/>'+
-  '<path class="ct-scarf" d="M53 31c4 4 12 4 18 0l1 4c-6 4-14 4-20 0z"/><path class="ct-scarf" d="M56 34l-6 9 5-1z"/></svg>';
+  '<path class="ct-line" d="M58 28l-7-1.2M58 29.6l-7 .6M72 28l7-1.2M72 29.6l7 .6"/>'+(o.neck||"")+'</svg>'}
+var CATDEF=[
+  {id:"michi",name:"Michi",pitch:1,neck:'<path class="ct-scarf" d="M53 31c4 4 12 4 18 0l1 4c-6 4-14 4-20 0z"/><path class="ct-scarf" d="M56 34l-6 9 5-1z"/>'},
+  {id:"mochi",name:"Mochi",pitch:1.25,guard:true,
+    back:'<ellipse class="ct-p1" cx="33" cy="31" rx="11" ry="6.5"/><ellipse class="ct-p2" cx="21" cy="37" rx="5" ry="4"/><ellipse class="ct-p2" cx="47" cy="33" rx="4" ry="3"/>',
+    head:'<ellipse class="ct-p2" cx="57" cy="17" rx="5" ry="4.5"/><ellipse class="ct-p1" cx="73.5" cy="26" rx="3.4" ry="4"/>',
+    neck:'<path class="ct-collar" d="M54 32c4 3 11 3 16 0l.8 2.6c-5 3.4-12 3.4-17.6 0z"/><circle class="ct-tag" cx="62" cy="36.6" r="2"/>'}];
 var CAT_TIPS={
-  inicio:"¡Hola! Soy Michi, el gato de Mis animes. Toca una sección y te ayudo. Si tocas un lugar vacío, jugamos.",
+  inicio:"¡Hola! Soy Michi y ella es Mochi, nuestra guardiana. Toca una sección y te ayudo. Si tocas un lugar vacío, jugamos.",
   semana:"Aquí ves los anime que estás viendo, ordenados por día de estreno. Hoy está marcado.",
   lista:"Escribe un anime arriba y agrégalo. Después toca «+1» cada vez que veas un episodio.",
   reproductor:"Elige videos de tu celular y se ordenan solos como capítulos.",
@@ -612,57 +622,103 @@ var CAT_TIPS={
   votar:"Elige una pestaña y vota tu favorito. Con «Puntuar» le pones tu nota a cada anime.",
   manga:"Lee Pepper&Carrot aquí mismo, o manga oficial en MANGA Plus y MANGA MILLION.",
   gratis:"Estos servicios son gratis y legales. ¡A mirar anime!",
-  ajustes:"Aquí cambias el modo claro u oscuro, la letra, la nieve… y si quieres, me escondes."};
+  ajustes:"Aquí cambias el modo claro u oscuro, la letra, la nieve… y si quieres, nos escondes o nos dejas sin sonido."};
 var CAT_PLAY=["¡Miau! ¡La atrapé!","¡Otra vez, otra vez!","¡Prrr! Me encanta jugar.","¡Esa pelota es mía!"];
 var CAT_PET=["¡Prrr! Toca un lugar vacío y jugamos.","¡Miau! ¿Me rascas la cabeza?","¡Prrr! Estoy aquí para ayudarte."];
-var CAT={el:null,bub:null,ball:null,x:20,tx:20,v:0,mode:"idle",raf:0,last:0,next:0,quiet:0,talkT:0,hello:false};
+var CATS=[],CATX={bub:null,ball:null,talkT:0,alertT:0,raf:0,last:0,quiet:0,hello:false,lastAlert:0,gest:false,guardSaid:false},AC=null;
 function catPick(a){return a[Math.floor(Math.random()*a.length)]}
-function catStart(){if(SET.cat==="off"){catStop();return}if(CAT.el||!document.body)return;
-  var c=document.createElement("span");c.id="michi";c.setAttribute("aria-hidden","true");c.innerHTML='<span class="ct-in">'+CAT_SVG+'</span>';document.body.appendChild(c);
-  var u=document.createElement("div");u.id="mbub";u.setAttribute("role","status");document.body.appendChild(u);
-  CAT.el=c;CAT.bub=u;CAT.x=CAT.tx=Math.max(6,Math.min(window.innerWidth-90,window.innerWidth*.06));CAT.mode="idle";CAT.quiet=Date.now();CAT.next=Date.now()+4000;catPos();
-  CAT.last=0;CAT.raf=requestAnimationFrame(catTick);catHelp(location.hash.replace("#","")||"inicio")}
-function catStop(){if(CAT.raf)cancelAnimationFrame(CAT.raf);CAT.raf=0;clearTimeout(CAT.talkT);
-  [CAT.el,CAT.bub,CAT.ball].forEach(function(n){if(n&&n.parentNode)n.parentNode.removeChild(n)});CAT.el=CAT.bub=CAT.ball=null;CAT.mode="idle"}
-function catPos(){CAT.el.style.setProperty("--cx",Math.round(CAT.x)+"px")}
-function catSay(t,ms){if(!CAT.bub)return;CAT.bub.textContent="";var b=document.createElement("b");b.textContent="Michi: ";CAT.bub.appendChild(b);CAT.bub.appendChild(document.createTextNode(t));
-  var w=Math.min(260,window.innerWidth-16);CAT.bub.style.left=Math.max(8,Math.min(window.innerWidth-w-8,CAT.x-40))+"px";CAT.bub.classList.add("on");
-  clearTimeout(CAT.talkT);CAT.talkT=setTimeout(function(){if(CAT.bub)CAT.bub.classList.remove("on")},ms||6500)}
-function catJump(){if(!CAT.el||fxReduced())return;CAT.el.classList.remove("jump");void CAT.el.offsetWidth;CAT.el.classList.add("jump");setTimeout(function(){if(CAT.el)CAT.el.classList.remove("jump")},600)}
-function catGo(x,mode){if(!CAT.el)return;CAT.tx=Math.max(4,Math.min(window.innerWidth-88,x-42));CAT.mode=mode;CAT.v=mode==="run"?300:55;CAT.el.classList.remove("sleep");
-  if(fxReduced()){CAT.x=CAT.tx;catPos();catArrive();return}
-  CAT.el.classList.toggle("run",mode==="run");CAT.el.classList.toggle("walk",mode==="walk")}
-function catArrive(){var m=CAT.mode;CAT.el.classList.remove("walk","run");CAT.mode="idle";CAT.next=Date.now()+3000+Math.random()*5000;
-  if(m!=="run")return;catJump();catSay(catPick(CAT_PLAY),3500);
-  if(CAT.ball){var bl=CAT.ball,dir=CAT.el.style.getPropertyValue("--cd")==="-1"?-1:1;CAT.ball=null;bl.classList.add("roll");
-    bl.style.transform="translateX("+(parseFloat(bl.getAttribute("data-x"))+dir*90)+"px) rotate("+(dir*540)+"deg)";setTimeout(function(){if(bl.parentNode)bl.parentNode.removeChild(bl)},800)}}
-function catTick(t){if(!CAT.el)return;CAT.raf=requestAnimationFrame(catTick);var dt=CAT.last?Math.min(.05,(t-CAT.last)/1000):.016,now=Date.now();CAT.last=t;
-  if(CAT.mode==="walk"||CAT.mode==="run"){var d=CAT.tx-CAT.x;if(Math.abs(d)<2){CAT.x=CAT.tx;catPos();catArrive();return}
-    CAT.el.style.setProperty("--cd",d<0?"-1":"1");CAT.x+=(d<0?-1:1)*Math.min(Math.abs(d),CAT.v*dt);catPos();return}
-  if(CAT.el.classList.contains("sleep"))return;
-  if(now-CAT.quiet>45000){CAT.el.classList.add("sleep");catSay("Zzz…",4000);return}
-  if(now>CAT.next&&!fxReduced()&&!CAT.bub.classList.contains("on"))catGo(Math.random()*window.innerWidth,"walk")}
-function catHearts(){for(var k=0;k<3;k++){var h=document.createElement("span");h.className="mheart";h.textContent="♥";h.setAttribute("aria-hidden","true");
-    h.style.left=(CAT.x+40+k*10)+"px";h.style.bottom="calc(env(safe-area-inset-bottom,0px) + "+(54+k*6)+"px)";h.style.animationDelay=(k*.15)+"s";document.body.appendChild(h);
+
+/* Voz de los gatos: maullido, ronroneo y bufido, sintetizados (solo suenan después de que el visitante toca la página) */
+function acx(){if(SET.catv==="off"||!CATX.gest)return null;try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}
+  if(AC.state==="suspended"){var p=AC.resume();if(p&&p.catch)p.catch(function(){})}
+  clearTimeout(CATX.acT);CATX.acT=setTimeout(function(){try{if(AC&&AC.state==="running"){var q=AC.suspend();if(q&&q.catch)q.catch(function(){})}}catch(e){}},3000);return AC}catch(e){return null}}
+function meow(pitch){var a=acx();if(!a)return;try{var t=a.currentTime+.02,p=pitch||1,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();
+  o.type="sawtooth";o.frequency.setValueAtTime(520*p,t);o.frequency.linearRampToValueAtTime(900*p,t+.13);o.frequency.linearRampToValueAtTime(720*p,t+.36);o.frequency.linearRampToValueAtTime(470*p,t+.62);
+  f.type="bandpass";f.Q.value=2.5;f.frequency.setValueAtTime(1000,t);f.frequency.linearRampToValueAtTime(1900,t+.15);f.frequency.linearRampToValueAtTime(1100,t+.62);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.06);g.gain.setValueAtTime(.3,t+.38);g.gain.exponentialRampToValueAtTime(.0001,t+.66);
+  o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.7)}catch(e){}}
+function noise(a,len){var b=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;var s=a.createBufferSource();s.buffer=b;return s}
+function purr(){var a=acx();if(!a)return;try{var t=a.currentTime+.02,s=noise(a,1.4),f=a.createBiquadFilter(),m=a.createGain(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain();
+  f.type="lowpass";f.frequency.value=320;m.gain.value=.5;lfo.frequency.value=24;lg.gain.value=.45;lfo.connect(lg);lg.connect(m.gain);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.15);g.gain.setValueAtTime(.35,t+1.1);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);
+  s.connect(f);f.connect(m);m.connect(g);g.connect(a.destination);s.start(t);lfo.start(t);s.stop(t+1.4);lfo.stop(t+1.4)}catch(e){}}
+function hiss(){var a=acx();if(!a)return;try{var t=a.currentTime+.02,s=noise(a,.7),f=a.createBiquadFilter(),g=a.createGain();f.type="highpass";f.frequency.value=2500;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.stop(t+.7)}catch(e){}}
+/* Tocar, usar el teclado o mover la página cuenta como actividad y despierta a los gatos. La voz se habilita con el primer toque. */
+function catActive(){if(CATS.length&&Date.now()-CATX.quiet>800)catWake()}
+document.addEventListener("pointerdown",catActive,{passive:true});
+["click","keydown"].forEach(function(ev){document.addEventListener(ev,function(){CATX.gest=true;catActive()},true)});
+window.addEventListener("scroll",catActive,{passive:true});
+
+function catPos(c){c.el.style.setProperty("--cx",Math.round(c.x)+"px");c.el.style.setProperty("--cy",Math.round(c.y)+"px")}
+function catBounds(){return{x0:4,x1:Math.max(4,window.innerWidth-88),y0:70,y1:Math.max(70,window.innerHeight-66)}}
+function catStart(){if(SET.cat==="off"){catStop();return}if(CATS.length||!document.body)return;
+  var u=document.createElement("div");u.id="mbub";u.setAttribute("role","status");document.body.appendChild(u);CATX.bub=u;var B=catBounds();
+  CATDEF.forEach(function(d,i){var el=document.createElement("span");el.id=d.id;el.className="cat";el.setAttribute("aria-hidden","true");el.innerHTML='<span class="ct-in">'+catSvg(d)+'</span>';document.body.appendChild(el);
+    var c={d:d,el:el,x:i?B.x1-12:B.x0+12,y:B.y1-(i?26:0),tx:0,ty:0,v:0,mode:"idle",next:Date.now()+3500+i*3000,sleep:false,zT:0};c.tx=c.x;c.ty=c.y;
+    if(i)el.style.setProperty("--cd","-1");catPos(c);CATS.push(c)});
+  CATX.quiet=Date.now();CATX.last=0;CATX.raf=requestAnimationFrame(catTick);catHelp(location.hash.replace("#","")||"inicio")}
+function catStop(){if(CATX.raf)cancelAnimationFrame(CATX.raf);CATX.raf=0;clearTimeout(CATX.talkT);clearTimeout(CATX.alertT);
+  CATS.forEach(function(c){if(c.el.parentNode)c.el.parentNode.removeChild(c.el)});CATS=[];
+  [CATX.bub,CATX.ball].forEach(function(n){if(n&&n.parentNode)n.parentNode.removeChild(n)});CATX.bub=CATX.ball=null}
+function catGet(id){for(var i=0;i<CATS.length;i++){if(CATS[i].d.id===id)return CATS[i]}return null}
+function catGuard(){return catGet("mochi")||CATS[0]||null}
+function catSay(c,t,ms){var b=CATX.bub;if(!b||!c)return;b.textContent="";var n=document.createElement("b");n.textContent=c.d.name+": ";b.appendChild(n);b.appendChild(document.createTextNode(t));
+  var w=Math.min(260,window.innerWidth-16),up=c.y>170;b.style.left=Math.max(8,Math.min(window.innerWidth-w-8,c.x-40))+"px";b.style.top=(up?c.y-6:c.y+64)+"px";
+  b.classList.toggle("up",up);b.classList.add("on");clearTimeout(CATX.talkT);CATX.talkT=setTimeout(function(){if(CATX.bub)CATX.bub.classList.remove("on")},ms||6500)}
+function catJump(c){if(!c||fxReduced())return;c.el.classList.remove("jump");void c.el.offsetWidth;c.el.classList.add("jump");setTimeout(function(){c.el.classList.remove("jump")},600)}
+function catGo(c,x,y,mode){var B=catBounds();c.tx=Math.max(B.x0,Math.min(B.x1,x));c.ty=Math.max(B.y0,Math.min(B.y1,y));c.mode=mode;c.v=mode==="run"?320:50;
+  if(fxReduced()){c.x=c.tx;c.y=c.ty;catPos(c);catArrive(c);return}
+  c.el.classList.toggle("run",mode==="run");c.el.classList.toggle("walk",mode==="walk")}
+function catArrive(c){var m=c.mode;c.el.classList.remove("walk","run");c.mode="idle";c.next=Date.now()+3000+Math.random()*6000;if(m!=="run")return;
+  catJump(c);meow(c.d.pitch);catSay(c,catPick(CAT_PLAY),3500);
+  if(CATX.ball){var bl=CATX.ball,dir=c.el.style.getPropertyValue("--cd")==="-1"?-1:1;CATX.ball=null;bl.classList.add("roll");
+    bl.style.transform="translate("+(parseFloat(bl.getAttribute("data-x"))+dir*90)+"px,"+bl.getAttribute("data-y")+"px) rotate("+(dir*540)+"deg)";
+    setTimeout(function(){if(bl.parentNode)bl.parentNode.removeChild(bl)},800)}}
+function catWake(){CATX.quiet=Date.now();CATX.guardSaid=false;CATS.forEach(function(c){if(c.sleep){c.sleep=false;c.el.classList.remove("sleep");c.next=Date.now()+1500}c.el.classList.remove("guard")})}
+function catZ(c){var z=document.createElement("span");z.className="zz";z.textContent="z";z.setAttribute("aria-hidden","true");z.style.left=(c.x+58)+"px";z.style.top=(c.y+4)+"px";
+  document.body.appendChild(z);setTimeout(function(){if(z.parentNode)z.parentNode.removeChild(z)},2500)}
+function catTick(t){if(!CATS.length)return;CATX.raf=requestAnimationFrame(catTick);
+  var dt=CATX.last?Math.min(.05,(t-CATX.last)/1000):.016,now=Date.now(),idle=now-CATX.quiet>45000,talking=!!(CATX.bub&&CATX.bub.classList.contains("on"));CATX.last=t;
+  CATS.forEach(function(c){
+    if(c.mode==="walk"||c.mode==="run"){var dx=c.tx-c.x,dy=c.ty-c.y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<2){c.x=c.tx;c.y=c.ty;catPos(c);catArrive(c);return}
+      if(Math.abs(dx)>1)c.el.style.setProperty("--cd",dx<0?"-1":"1");var st=Math.min(dist,c.v*dt);c.x+=dx/dist*st;c.y+=dy/dist*st;catPos(c);return}
+    if(idle){if(c.d.guard){if(!c.el.classList.contains("guard")){c.el.classList.add("guard");if(!CATX.guardSaid){CATX.guardSaid=true;catSay(c,"Michi se durmió. Yo cuido la página mientras tanto.",6000)}}return}
+      if(!c.sleep){c.sleep=true;c.el.classList.add("sleep");c.zT=0}if(!fxReduced()&&now>c.zT){c.zT=now+1600;catZ(c)}return}
+    if(!c.sleep&&now>c.next&&!talking&&!fxReduced()){var B=catBounds();catGo(c,B.x0+Math.random()*(B.x1-B.x0),B.y0+Math.random()*(B.y1-B.y0),"walk")}})}
+function catHearts(c){for(var k=0;k<3;k++){var h=document.createElement("span");h.className="mheart";h.textContent="♥";h.setAttribute("aria-hidden","true");
+    h.style.left=(c.x+34+k*10)+"px";h.style.top=(c.y-4-k*6)+"px";h.style.animationDelay=(k*.15)+"s";document.body.appendChild(h);
     (function(h){setTimeout(function(){if(h.parentNode)h.parentNode.removeChild(h)},1600)})(h)}}
-function catPet(){var s=CAT.el.classList.contains("sleep");CAT.el.classList.remove("sleep");catJump();catHearts();catSay(s?"¡Miau! Me quedé dormido. ¿Jugamos?":catPick(CAT_PET),4000)}
-function catBall(x){if(CAT.ball&&CAT.ball.parentNode)CAT.ball.parentNode.removeChild(CAT.ball);var bl=document.createElement("span"),bx=Math.max(4,Math.min(window.innerWidth-22,x-9));
-  bl.className="mball";bl.setAttribute("aria-hidden","true");bl.setAttribute("data-x",String(bx));bl.style.transform="translateX("+bx+"px)";document.body.appendChild(bl);CAT.ball=bl}
-function catHelp(h){if(!CAT||!CAT.el||!own(CAT_TIPS,h))return;if(h==="inicio"){if(CAT.hello)return;CAT.hello=true}
-  CAT.el.classList.remove("sleep","walk","run");CAT.mode="idle";CAT.quiet=Date.now();CAT.next=Date.now()+9000;catJump();catSay(CAT_TIPS[h],7000)}
-document.addEventListener("click",function(e){if(!CAT.el)return;CAT.quiet=Date.now();var t=e.target;
-  if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,iframe,video,.modal"))return;
-  var x=e.clientX,y=e.clientY;if(typeof x!=="number")return;var r=CAT.el.getBoundingClientRect();
-  if(x>=r.left-6&&x<=r.right+6&&y>=r.top-12&&y<=r.bottom+6){catPet();return}
-  catBall(x);catGo(x,"run")});
-window.addEventListener("resize",function(){if(!CAT.el)return;var m=window.innerWidth-88;if(CAT.x>m){CAT.x=CAT.tx=Math.max(4,m);catPos()}});
+function secSummary(){var k=secChecks(),on=k.filter(function(x){return x[1]}).length;
+  if(window.MA_PREVIEW)return"Estoy de guardia. En esta vista previa algunas protecciones están apagadas; al publicar la página se activan todas.";
+  return on===k.length?"Estoy de guardia: las "+on+" protecciones de la página están activas.":"Estoy de guardia: "+on+" de "+k.length+" protecciones activas."}
+function catPet(c){var s=c.sleep;catWake();catJump(c);catHearts(c);purr();catSay(c,c.d.guard?secSummary():(s?"¡Miau! Me quedé dormido. ¿Jugamos?":catPick(CAT_PET)),4500)}
+function catBall(x,y){if(CATX.ball&&CATX.ball.parentNode)CATX.ball.parentNode.removeChild(CATX.ball);
+  var bl=document.createElement("span"),bx=Math.max(4,Math.min(window.innerWidth-22,x-9)),by=Math.max(60,Math.min(window.innerHeight-24,y-9));
+  bl.className="mball";bl.setAttribute("aria-hidden","true");bl.setAttribute("data-x",String(bx));bl.setAttribute("data-y",String(by));bl.style.transform="translate("+bx+"px,"+by+"px)";
+  document.body.appendChild(bl);CATX.ball=bl}
+function catHelp(h){if(!CATS||!CATS.length||!own(CAT_TIPS,h))return;if(h==="inicio"){if(CATX.hello)return;CATX.hello=true}
+  var c=catGet("michi")||CATS[0];catWake();c.mode="idle";c.el.classList.remove("walk","run");c.next=Date.now()+9000;catJump(c);meow(c.d.pitch);catSay(c,CAT_TIPS[h],7000)}
+/* Mochi, la guardiana: cuando la protección de la página bloquea algo que no está permitido, bufa y avisa (como mucho una vez por minuto) */
+function catAlert(){var c=catGuard();if(!c)return;var now=Date.now();if(now-CATX.lastAlert<60000)return;CATX.lastAlert=now;catWake();
+  c.el.classList.add("alert");catJump(c);hiss();catSay(c,"¡Fsss! Bloqueé algo que la página no permite. Todo sigue seguro.",6000);
+  clearTimeout(CATX.alertT);CATX.alertT=setTimeout(function(){c.el.classList.remove("alert")},5000)}
+document.addEventListener("securitypolicyviolation",function(e){if(/extension:/.test(String(e.blockedURI||"")+" "+String(e.sourceFile||"")))return;catAlert()});
+document.addEventListener("click",function(e){if(!CATS.length)return;var t=e.target,x=e.clientX,y=e.clientY;catWake();
+  if(t&&t.closest&&t.closest("a,button,input,select,textarea,label,iframe,video,.modal"))return;if(typeof x!=="number")return;
+  for(var i=0;i<CATS.length;i++){var r=CATS[i].el.getBoundingClientRect();if(x>=r.left-6&&x<=r.right+6&&y>=r.top-12&&y<=r.bottom+6){catPet(CATS[i]);return}}
+  var best=null,bd=1e12;CATS.forEach(function(c){var dx=c.x+42-x,dy=c.y+30-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=c}});
+  catBall(x,y);catGo(best,x-42,y-34,"run");CATS.forEach(function(c){if(c!==best)c.el.style.setProperty("--cd",(x<c.x+42)?"-1":"1")})});
+window.addEventListener("resize",function(){if(!CATS.length)return;var B=catBounds();CATS.forEach(function(c){c.x=c.tx=Math.min(c.x,B.x1);c.y=c.ty=Math.min(c.y,B.y1);c.mode="idle";c.el.classList.remove("walk","run");catPos(c)})});
 
 /* Privacidad y seguridad: estado real de las protecciones y borrado de los datos del dispositivo */
-function secRender(){var ul=$("secl"),pv=!!window.MA_PREVIEW;ul.textContent="";
-  [["Conexión cifrada (HTTPS)",location.protocol==="https:"],
+function secChecks(){return[["Conexión cifrada (HTTPS)",location.protocol==="https:"],
    ["Protección contra código no autorizado",!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')],
    ["Protección contra páginas que intenten incrustarla",window.MA_FG===true],
-   ["Revisión de los datos de internet y del dispositivo",true]].forEach(function(r){
+   ["Revisión de los datos de internet y del dispositivo",true]]}
+function secRender(){var ul=$("secl"),pv=!!window.MA_PREVIEW;ul.textContent="";
+  secChecks().forEach(function(r){
     var li=document.createElement("li"),t=document.createElement("span"),c=document.createElement("b");
     t.textContent=r[0];c.textContent=r[1]?"Activa":(pv?"Al publicar":"Inactiva");c.className=r[1]?"on":(pv?"pv":"off");
     li.appendChild(t);li.appendChild(c);ul.appendChild(li)})}
@@ -681,5 +737,5 @@ sLoad();applySet();proRender();coverApply();secRender();
 
 nLoad();vLoad();load();render();vlist();amvRender();pcList();
 /* Número de versión, para comprobar que se cargó la última que se subió */
-var VERSION="33";$("ver").textContent="Versión beta "+VERSION+".";
+var VERSION="34";$("ver").textContent="Versión beta "+VERSION+".";
 }

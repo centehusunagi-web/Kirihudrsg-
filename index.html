@@ -235,34 +235,47 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 .pcnav button{flex:1 1 140px}
 /* Efecto animado de nieve o lluvia: capa que no recibe toques */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
-/* Michi, el gato: no recibe toques, así nunca tapa un botón */
-#michi{position:fixed;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);width:84px;height:60px;z-index:46;pointer-events:none;transform:translateX(var(--cx,20px))}
-#michi .ct-in{display:block;width:84px;height:60px;transform:scaleX(var(--cd,1))}
-#michi svg{width:84px;height:60px;display:block;overflow:visible}
+/* Gatos Michi y Mochi: no reciben toques, así nunca tapan un botón */
+.cat{position:fixed;left:0;top:0;width:84px;height:60px;z-index:46;pointer-events:none;transform:translate(var(--cx,20px),var(--cy,300px))}
+.cat .ct-in{display:block;width:84px;height:60px;transform:scaleX(var(--cd,1))}
+.cat svg{width:84px;height:60px;display:block;overflow:visible}
+#michi{--eye:#5fd8ff}#mochi{--eye:#ffc247}#michi.alert,#mochi.alert{--eye:#ff4d6d}
 .ct-fur{fill:#3d4a78}.ct-tail path{fill:none;stroke:#3d4a78;stroke-width:6;stroke-linecap:round}.ct-leg rect{fill:#323e66}.ct-belly{fill:#5a6aa3}
-.ct-ear{fill:#f3a6c4}.ct-eye{fill:#5fd8ff}.ct-pupil{fill:#081022}.ct-nose{fill:#f48fb1}.ct-line{fill:none;stroke:#dbe4ff;stroke-width:.7;stroke-linecap:round}.ct-scarf{fill:#5fd8ff}
+.ct-ear{fill:#f3a6c4}.ct-eye{fill:var(--eye)}.ct-pupil{fill:#081022}.ct-nose{fill:#f48fb1}.ct-line{fill:none;stroke:#dbe4ff;stroke-width:.7;stroke-linecap:round}.ct-scarf{fill:#5fd8ff}
+#mochi .ct-fur{fill:#f5f0e8;stroke:#a99f92;stroke-width:.8}#mochi .ct-tail path{stroke:#e9964d}#mochi .ct-leg rect{fill:#ece5da;stroke:#a99f92;stroke-width:.8}#mochi .ct-belly{fill:#fffaf2}
+#mochi .ct-line{stroke:#7d7466}#mochi .ct-pupil{fill:#2a1a00}.ct-p1{fill:#e9964d}.ct-p2{fill:#3a3a4a}.ct-collar{fill:#e0568a}.ct-tag{fill:#ffd36b}
+.ct-glow{fill:var(--eye);opacity:.3;transform-box:fill-box;transform-origin:50% 50%;animation:ctGlow 2.4s ease-in-out infinite}
+.cat.guard .ct-glow,.cat.alert .ct-glow{animation-duration:1.2s}
 .ct-leg,.ct-tail,.ct-eyes{transform-box:fill-box}
 .ct-leg{transform-origin:50% 0}
 .ct-tail{transform-origin:100% 100%;animation:ctTail 2.4s ease-in-out infinite}
 .ct-eyes{transform-origin:50% 50%;animation:ctBlink 5s infinite}
-#michi.walk .l1,#michi.walk .l3{animation:ctStep .5s ease-in-out infinite alternate}
-#michi.walk .l2,#michi.walk .l4{animation:ctStep .5s ease-in-out infinite alternate-reverse}
-#michi.run .l1,#michi.run .l3{animation:ctStep .2s ease-in-out infinite alternate}
-#michi.run .l2,#michi.run .l4{animation:ctStep .2s ease-in-out infinite alternate-reverse}
-#michi.jump .ct-in{animation:ctJump .55s ease-out}
-#michi.sleep .ct-eyes{animation:none;transform:scaleY(.12)}
+.cat.walk .l1,.cat.walk .l3{animation:ctStep .5s ease-in-out infinite alternate}
+.cat.walk .l2,.cat.walk .l4{animation:ctStep .5s ease-in-out infinite alternate-reverse}
+.cat.run .l1,.cat.run .l3{animation:ctStep .2s ease-in-out infinite alternate}
+.cat.run .l2,.cat.run .l4{animation:ctStep .2s ease-in-out infinite alternate-reverse}
+.cat.jump .ct-in{animation:ctJump .55s ease-out}
+.cat.sleep .ct-eyes{animation:none;transform:scaleY(.12)}
+.cat.sleep .ct-glow{display:none}
+.cat.sleep .ct-leg{transform:scaleY(.35)}
+.cat.sleep .ct-in{transform:scaleX(var(--cd,1)) translateY(8px)}
+.cat.sleep .ct-tail{animation-duration:6s}
 @keyframes ctStep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 @keyframes ctTail{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
 @keyframes ctBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes ctJump{0%{transform:scaleX(var(--cd,1)) translateY(0)}40%{transform:scaleX(var(--cd,1)) translateY(-26px) rotate(-8deg)}100%{transform:scaleX(var(--cd,1)) translateY(0)}}
-#mbub{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:46;width:max-content;max-width:min(260px,calc(100vw - 16px));background:var(--sf);color:var(--ink);border:1px solid var(--red);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
-#mbub.on{opacity:1;transform:none}
+@keyframes ctGlow{0%,100%{opacity:.15;transform:scale(.85)}50%{opacity:.55;transform:scale(1.2)}}
+#mbub{position:fixed;left:8px;top:0;z-index:46;width:max-content;max-width:min(260px,calc(100vw - 16px));background:var(--sf);color:var(--ink);border:1px solid var(--red);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .2s}
+#mbub.up{transform:translateY(-100%)}
+#mbub.on{opacity:1}
 #mbub b{color:var(--red)}
-.mball{position:fixed;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);width:18px;height:18px;z-index:46;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb3d1,#e0568a);box-shadow:inset -2px -2px 0 rgba(0,0,0,.18)}
+.mball{position:fixed;left:0;top:0;width:18px;height:18px;z-index:46;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb3d1,#e0568a);box-shadow:inset -2px -2px 0 rgba(0,0,0,.18)}
 .mball.roll{transition:transform .7s ease-out,opacity .7s;opacity:0}
 .mheart{position:fixed;z-index:46;pointer-events:none;color:#ff8fb8;font-size:18px;animation:ctHeart 1.1s ease-out forwards}
+.zz{position:fixed;z-index:46;pointer-events:none;color:var(--mu);font:700 15px/1 "Chakra Petch",sans-serif;animation:ctZ 2.4s ease-out forwards}
 @keyframes ctHeart{from{transform:translateY(0);opacity:1}to{transform:translateY(-40px);opacity:0}}
-@media (prefers-reduced-motion:reduce){#michi,#michi *,.mheart{animation:none!important}}
+@keyframes ctZ{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(16px,-36px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cat,.cat *,.mheart,.zz{animation:none!important}}
 </style>
 </head>
 <body>
@@ -449,7 +462,8 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 <label class="fl">Brillo: <span id="sbv">100 %</span><input id="sbright" type="range" min="70" max="130" step="5" value="100"></label>
 <label class="chk"><input type="checkbox" id="shc"> Alto contraste: textos y bordes más marcados</label>
 <div class="fl">Efecto animado<div class="seg"><button type="button" data-fx="auto">Automático</button><button type="button" data-fx="snow">Nieve</button><button type="button" data-fx="rain">Lluvia</button><button type="button" data-fx="off">Apagado</button></div><span id="fxmsg">Automático: nieve en las fiestas y en invierno, lluvia el resto del año.</span></div>
-<div class="fl">Michi, el gato<div class="seg"><button type="button" data-cat="on">Mostrar</button><button type="button" data-cat="off">Ocultar</button></div><span>Camina por la página, juega si tocas la pantalla y te ayuda en cada sección.</span></div>
+<div class="fl">Gatos Michi y Mochi<div class="seg"><button type="button" data-cat="on">Mostrar</button><button type="button" data-cat="off">Ocultar</button></div><span>Michi te ayuda en cada sección y Mochi cuida la página. Caminan por toda la pantalla, juegan si tocas un lugar vacío y se duermen cuando no usas la página.</span></div>
+<div class="fl">Voz de los gatos<div class="seg"><button type="button" data-catv="on">Con sonido</button><button type="button" data-catv="off">Sin sonido</button></div></div>
 <button type="button" id="sreset">Restablecer apariencia</button>
 </div>
 <div class="card"><h3>Portada</h3>
@@ -461,6 +475,7 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 </div>
 <div class="card" id="seguridad"><h3>Privacidad y seguridad</h3>
 <ul class="secl" id="secl" aria-label="Protecciones de esta página"></ul>
+<p class="msg" style="margin:0">Mochi, la gata guardiana, te avisa con un bufido si la página bloquea algo que no está permitido. Tócala y te dice cómo están las protecciones.</p>
 <p class="msg" style="margin:0">Mis animes nunca te va a pedir contraseñas, códigos ni datos de pago. Si una página parecida te los pide, es falsa: no escribas nada.</p>
 <p class="official">Dirección oficial: <b>centehusunagi-web.github.io/Kirihudrsg-</b></p>
 <button type="button" id="wipe">Borrar mis datos de este dispositivo</button>
@@ -480,6 +495,6 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 </div>
 <footer class="band"><div class="wrap">Tu lista y tus videos se guardan solo en este navegador de cada visitante. Sin anuncios. Mis animes nunca te pide contraseñas ni datos de pago. <span id="ver"></span></div></footer>
 
-<script src="app.js?v=33"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
