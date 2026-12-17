@@ -236,30 +236,30 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 /* Efecto animado de nieve o lluvia: capa que no recibe toques */
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
 /* Gatos Michi y Mochi: no reciben toques, así nunca tapan un botón */
-.cat{position:fixed;left:0;top:0;width:84px;height:60px;z-index:46;pointer-events:none;transform:translate(var(--cx,20px),var(--cy,300px))}
-.cat .ct-in{display:block;width:84px;height:60px;transform:scaleX(var(--cd,1))}
-.cat svg{width:84px;height:60px;display:block;overflow:visible}
+.gato{position:fixed;left:0;top:0;width:84px;height:60px;z-index:46;pointer-events:none;transform:translate(var(--cx,20px),var(--cy,300px))}
+.gato .ct-in{display:block;width:84px;height:60px;transform:scaleX(var(--cd,1))}
+.gato svg{width:84px;height:60px;display:block;overflow:visible}
 #michi{--eye:#5fd8ff}#mochi{--eye:#ffc247}#michi.alert,#mochi.alert{--eye:#ff4d6d}
 .ct-fur{fill:#3d4a78}.ct-tail path{fill:none;stroke:#3d4a78;stroke-width:6;stroke-linecap:round}.ct-leg rect{fill:#323e66}.ct-belly{fill:#5a6aa3}
 .ct-ear{fill:#f3a6c4}.ct-eye{fill:var(--eye)}.ct-pupil{fill:#081022}.ct-nose{fill:#f48fb1}.ct-line{fill:none;stroke:#dbe4ff;stroke-width:.7;stroke-linecap:round}.ct-scarf{fill:#5fd8ff}
 #mochi .ct-fur{fill:#f5f0e8;stroke:#a99f92;stroke-width:.8}#mochi .ct-tail path{stroke:#e9964d}#mochi .ct-leg rect{fill:#ece5da;stroke:#a99f92;stroke-width:.8}#mochi .ct-belly{fill:#fffaf2}
 #mochi .ct-line{stroke:#7d7466}#mochi .ct-pupil{fill:#2a1a00}.ct-p1{fill:#e9964d}.ct-p2{fill:#3a3a4a}.ct-collar{fill:#e0568a}.ct-tag{fill:#ffd36b}
 .ct-glow{fill:var(--eye);opacity:.3;transform-box:fill-box;transform-origin:50% 50%;animation:ctGlow 2.4s ease-in-out infinite}
-.cat.guard .ct-glow,.cat.alert .ct-glow{animation-duration:1.2s}
+.gato.guard .ct-glow,.gato.alert .ct-glow{animation-duration:1.2s}
 .ct-leg,.ct-tail,.ct-eyes{transform-box:fill-box}
 .ct-leg{transform-origin:50% 0}
 .ct-tail{transform-origin:100% 100%;animation:ctTail 2.4s ease-in-out infinite}
 .ct-eyes{transform-origin:50% 50%;animation:ctBlink 5s infinite}
-.cat.walk .l1,.cat.walk .l3{animation:ctStep .5s ease-in-out infinite alternate}
-.cat.walk .l2,.cat.walk .l4{animation:ctStep .5s ease-in-out infinite alternate-reverse}
-.cat.run .l1,.cat.run .l3{animation:ctStep .2s ease-in-out infinite alternate}
-.cat.run .l2,.cat.run .l4{animation:ctStep .2s ease-in-out infinite alternate-reverse}
-.cat.jump .ct-in{animation:ctJump .55s ease-out}
-.cat.sleep .ct-eyes{animation:none;transform:scaleY(.12)}
-.cat.sleep .ct-glow{display:none}
-.cat.sleep .ct-leg{transform:scaleY(.35)}
-.cat.sleep .ct-in{transform:scaleX(var(--cd,1)) translateY(8px)}
-.cat.sleep .ct-tail{animation-duration:6s}
+.gato.walk .l1,.gato.walk .l3{animation:ctStep .5s ease-in-out infinite alternate}
+.gato.walk .l2,.gato.walk .l4{animation:ctStep .5s ease-in-out infinite alternate-reverse}
+.gato.run .l1,.gato.run .l3{animation:ctStep .2s ease-in-out infinite alternate}
+.gato.run .l2,.gato.run .l4{animation:ctStep .2s ease-in-out infinite alternate-reverse}
+.gato.jump .ct-in{animation:ctJump .55s ease-out}
+.gato.sleep .ct-eyes{animation:none;transform:scaleY(.12)}
+.gato.sleep .ct-glow{display:none}
+.gato.sleep .ct-leg{transform:scaleY(.35)}
+.gato.sleep .ct-in{transform:scaleX(var(--cd,1)) translateY(8px)}
+.gato.sleep .ct-tail{animation-duration:6s}
 @keyframes ctStep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 @keyframes ctTail{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
 @keyframes ctBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
@@ -275,7 +275,7 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 .zz{position:fixed;z-index:46;pointer-events:none;color:var(--mu);font:700 15px/1 "Chakra Petch",sans-serif;animation:ctZ 2.4s ease-out forwards}
 @keyframes ctHeart{from{transform:translateY(0);opacity:1}to{transform:translateY(-40px);opacity:0}}
 @keyframes ctZ{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(16px,-36px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cat,.cat *,.mheart,.zz{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.gato,.gato *,.mheart,.zz{animation:none!important}}
 </style>
 </head>
 <body>
@@ -495,6 +495,6 @@ html.framed body>#fguard{display:grid!important;min-height:100vh;place-items:cen
 </div>
 <footer class="band"><div class="wrap">Tu lista y tus videos se guardan solo en este navegador de cada visitante. Sin anuncios. Mis animes nunca te pide contraseñas ni datos de pago. <span id="ver"></span></div></footer>
 
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>

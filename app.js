@@ -655,7 +655,7 @@ function catPos(c){c.el.style.setProperty("--cx",Math.round(c.x)+"px");c.el.styl
 function catBounds(){return{x0:4,x1:Math.max(4,window.innerWidth-88),y0:70,y1:Math.max(70,window.innerHeight-66)}}
 function catStart(){if(SET.cat==="off"){catStop();return}if(CATS.length||!document.body)return;
   var u=document.createElement("div");u.id="mbub";u.setAttribute("role","status");document.body.appendChild(u);CATX.bub=u;var B=catBounds();
-  CATDEF.forEach(function(d,i){var el=document.createElement("span");el.id=d.id;el.className="cat";el.setAttribute("aria-hidden","true");el.innerHTML='<span class="ct-in">'+catSvg(d)+'</span>';document.body.appendChild(el);
+  CATDEF.forEach(function(d,i){var el=document.createElement("span");el.id=d.id;el.className="gato";el.setAttribute("aria-hidden","true");el.innerHTML='<span class="ct-in">'+catSvg(d)+'</span>';document.body.appendChild(el);
     var c={d:d,el:el,x:i?B.x1-12:B.x0+12,y:B.y1-(i?26:0),tx:0,ty:0,v:0,mode:"idle",next:Date.now()+3500+i*3000,sleep:false,zT:0};c.tx=c.x;c.ty=c.y;
     if(i)el.style.setProperty("--cd","-1");catPos(c);CATS.push(c)});
   CATX.quiet=Date.now();CATX.last=0;CATX.raf=requestAnimationFrame(catTick);catHelp(location.hash.replace("#","")||"inicio")}
@@ -737,5 +737,5 @@ sLoad();applySet();proRender();coverApply();secRender();
 
 nLoad();vLoad();load();render();vlist();amvRender();pcList();
 /* Número de versión, para comprobar que se cargó la última que se subió */
-var VERSION="34";$("ver").textContent="Versión beta "+VERSION+".";
+var VERSION="35";$("ver").textContent="Versión beta "+VERSION+".";
 }
